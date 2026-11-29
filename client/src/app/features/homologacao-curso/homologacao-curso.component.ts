@@ -77,7 +77,7 @@ export class HomologacaoCursoComponent implements OnInit {
         }
 
         const chamadasQuiz = todasAulas.reduce((acc: any, aula: any) => {
-          acc[aula.id] = this.quizService.obterQuizPorAula(aula.id).pipe(catchError(() => of(null)));
+          acc[aula.id] = this.quizService.obterQuizParaEdicao(aula.id).pipe(catchError(() => of(null)));
           return acc;
         }, {});
 
@@ -85,7 +85,7 @@ export class HomologacaoCursoComponent implements OnInit {
           next: (resQuizzes: any) => {
             Object.keys(resQuizzes).forEach((aulaIdStr) => {
               const dado = resQuizzes[aulaIdStr];
-              const quizObj = Array.isArray(dado) ? dado : dado;
+              const quizObj = Array.isArray(dado) ? dado[0] : dado;
               if (quizObj && quizObj.perguntas) {
                 this.quizzesPorAula[Number(aulaIdStr)] = quizObj;
               }
@@ -105,10 +105,17 @@ export class HomologacaoCursoComponent implements OnInit {
     });
   }
 
+  private urlsSegurasCache: { [url: string]: SafeResourceUrl } = {};
+
   obterVideoUrlSegura(url: string): SafeResourceUrl {
     if (!url) return '';
-    return this.sanitizer.bypassSecurityTrustResourceUrl(String(url).trim());
+    const chave = String(url).trim();
+    if (!this.urlsSegurasCache[chave]) {
+      this.urlsSegurasCache[chave] = this.sanitizer.bypassSecurityTrustResourceUrl(chave);
+    }
+    return this.urlsSegurasCache[chave];
   }
+
 
   configurarUrlMaterial(url: string): string {
     if (!url) return '#';

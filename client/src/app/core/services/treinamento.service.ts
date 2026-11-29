@@ -162,6 +162,9 @@ export class TreinamentoService {
     return this.http.patch<any>(`${this.apiUrl}/admin/aulas/${id}`, payload, { headers: this.obterHeaders() });
   }
 
+  excluirRascunhoTreinamento(id: number): Observable<any> {
+    return this.http.delete<any>(`${this.apiUrl}/admin/${id}`, { headers: this.obterHeaders() });
+  }
 
 
   publicarTreinamentoComKanban(treinamentoId: number): Observable<any> {

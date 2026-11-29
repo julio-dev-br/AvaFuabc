@@ -1,4 +1,5 @@
-import { Component, OnInit, OnDestroy, inject } from '@angular/core';
+import { Component, OnInit, OnDestroy, HostListener, inject } from '@angular/core';
+
 import { CommonModule } from '@angular/common';
 import { Router, RouterLink, RouterOutlet, RouterLinkActive, NavigationEnd } from '@angular/router';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
@@ -177,6 +178,19 @@ export class LayoutComponent implements OnInit, OnDestroy {
     });
   }
 
+  @HostListener('window:focus')
+  aoFocarJanela(): void {
+    this.notificationService.buscarNaoLidas().subscribe({
+      next: (dados: any[]) => {
+        if (dados && JSON.stringify(dados) !== JSON.stringify(this.notificacoes)) {
+          this.notificacoes = dados;
+        }
+      },
+      error: () => { },
+    });
+  }
+
+
   carregarNotificacoes(): void {
     this.notificationService.buscarNaoLidas().subscribe({
       next: (dados: any[]) => {
@@ -222,7 +236,6 @@ export class LayoutComponent implements OnInit, OnDestroy {
     const role = (this.authService.getUserRole() || '').toLowerCase();
     return role === 'master' || role === 'admin';
   }
-
 
   logout(): void {
     localStorage.removeItem('accessToken');

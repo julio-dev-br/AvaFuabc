@@ -10,6 +10,7 @@ import { AlertsService } from '../../core/services/alerts.service';
 import { ComunicadosComponent } from './components/comunicados/comunicados.component';
 import { ProjetosKanbanComponent } from './components/projetos-kanban/projetos-kanban.component';
 import { ThemeService } from '../../core/services/theme.service';
+import { ConfirmDialogComponent } from '../../core/components/confirm-dialog.component';
 
 // Angular Material Modules
 import { MatTableModule } from '@angular/material/table';
@@ -367,7 +368,7 @@ export class AdminDashboardComponent implements OnInit {
 
     return filtrados.slice(inicio, fim);
   }
-  
+
   get totalPaginasAdmin(): number {
     const busca = this.filtroTextoAdmin.toLowerCase().trim();
     const filtrados = this.listaCursosGerencial.filter(curso =>
@@ -462,7 +463,7 @@ export class AdminDashboardComponent implements OnInit {
     });
   }
 
- formatarLinkYouTube(url: string): string {
+  formatarLinkYouTube(url: string): string {
     if (!url || !url.trim()) return '';
     const urlCrua = url.trim();
 
@@ -682,18 +683,21 @@ export class AdminDashboardComponent implements OnInit {
           this.quizTitulo = quiz.titulo || '';
           this.quizNotaMinima = Number(quiz.nota_minima || 7);
           const letras = ['A', 'B', 'C', 'D'];
+
           this.perguntasQuiz = quiz.perguntas.map((p: any) => {
             const alts = p.alternativas || [];
             const idxCorreta = alts.findIndex((a: any) => Boolean(a.correta));
             return {
               enunciado: p.pergunta || '',
-              alternativaA: alts?.descricao || '',
-              alternativaB: alts?.descricao || '',
-              alternativaC: alts?.descricao || '',
-              alternativaD: alts?.descricao || '',
+              alternativaA: alts[0]?.descricao || '',
+              alternativaB: alts[1]?.descricao || '',
+              alternativaC: alts[2]?.descricao || '',
+              alternativaD: alts[3]?.descricao || '',
               respostaCorreta: idxCorreta >= 0 ? letras[idxCorreta] : 'A',
             };
           });
+
+
         } else {
           this.quizTitulo = '';
           this.quizNotaMinima = 7;
@@ -987,6 +991,62 @@ export class AdminDashboardComponent implements OnInit {
     } catch { }
     return false;
   }
+
+  obterRoleUsuarioLogado(): string {
+    try {
+      const token = localStorage.getItem('accessToken');
+      if (token && token.split('.').length === 3) {
+        const payload = JSON.parse(atob(token.split('.')[1]));
+
+        return String(payload.role || '').toUpperCase();
+      }
+    } catch { }
+    return '';
+  }
+
+  podeGerenciarCurso(curso: any): boolean {
+    const role = this.obterRoleUsuarioLogado();
+    if (role === 'MANAGER') return false;
+    if (role === 'CONTEUDISTA' && curso?.statusCiclo === 'EM_HOMOLOGACAO') return false;
+    return true;
+  }
+
+  podeExcluirRascunho(curso: any): boolean {
+    const role = this.obterRoleUsuarioLogado();
+    if (role === 'MANAGER') return false;
+    return curso?.statusCiclo === 'RASCUNHO';
+  }
+
+  confirmarExclusaoRascunho(curso: any): void {
+    if (!curso?.id) return;
+
+    const dialogRef = this.dialog.open(ConfirmDialogComponent, {
+      width: '420px',
+      data: {
+        titulo: 'Excluir Rascunho de Treinamento',
+        mensagem: `Deseja realmente excluir permanentemente o rascunho "${curso.titulo}"? Esta ação removerá o curso, módulos, aulas e o card do Kanban e não pode ser desfeita.`
+      }
+    });
+
+    dialogRef.afterClosed().subscribe((confirmado: boolean) => {
+      if (!confirmado) return;
+
+      this.isLoadingCursos = true;
+      this.treinamentoService.excluirRascunhoTreinamento(Number(curso.id)).subscribe({
+        next: (res) => {
+          this.alerts.sucesso(res?.message || `Rascunho "${curso.titulo}" excluído com sucesso!`);
+          this.carregarCatalogoGerencial();
+        },
+        error: (err) => {
+          this.isLoadingCursos = false;
+          const msg = err.error?.message || 'Não foi possível excluir este rascunho.';
+          this.alerts.erro(msg);
+        },
+      });
+    });
+  }
+
+
 
   finalizarEsteiraTreinamento(): void {
     if (!this.idCursoCriado) {

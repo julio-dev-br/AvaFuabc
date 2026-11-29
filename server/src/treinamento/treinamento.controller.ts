@@ -69,9 +69,10 @@ export class TreinamentoController {
   @Get('gerencial')
   @UseGuards(RolesGuard)
   @Roles(Role.MASTER, Role.CURADOR, Role.CONTEUDISTA, Role.ADMIN, Role.MANAGER)
-  async obterCatalogoGerencial() {
-    return this.treinamentosService.listarTreinamentosGerencial();
+  async obterCatalogoGerencial(@CurrentUser() user: any) {
+    return this.treinamentosService.listarTreinamentosGerencial(user);
   }
+
 
   @Get('admin/projetos')
   @UseGuards(RolesGuard)
@@ -118,7 +119,7 @@ export class TreinamentoController {
     return this.treinamentosService.finalizarEPublicarTreinamento(Number(id), usuarioId);
   }
 
-    @Patch('admin/:id')
+  @Patch('admin/:id')
   @UseGuards(RolesGuard)
   @Roles(Role.MASTER, Role.CURADOR, Role.CONTEUDISTA, Role.ADMIN)
   async atualizarTreinamento(
@@ -147,5 +148,13 @@ export class TreinamentoController {
   ) {
     return this.treinamentosService.atualizarAula(Number(id), body);
   }
+
+  @Delete('admin/:id')
+  @UseGuards(RolesGuard)
+  @Roles(Role.MASTER, Role.CURADOR, Role.CONTEUDISTA, Role.ADMIN)
+  async excluirRascunhoTreinamento(@Param('id') id: string, @CurrentUser() user: any) {
+    return this.treinamentosService.excluirRascunho(Number(id), user);
+  }
+
 
 }

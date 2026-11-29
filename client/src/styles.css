@@ -646,3 +646,51 @@ body.dark-theme .mat-mdc-menu-item:hover:not([disabled]) {
   border-left: 0 !important;
   border-right: 0 !important;
 }
+
+/* ==========================================================================
+   SCROLLBAR ADAPTÁVEL AO TEMA (CLARO / DARK)
+   ========================================================================== */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(148, 163, 184, 0.35) transparent;
+}
+
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background-color: rgba(148, 163, 184, 0.35);
+  border-radius: 999px;
+  border: 2px solid transparent;
+  background-clip: content-box;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background-color: rgba(148, 163, 184, 0.6);
+}
+
+/* Refinamento específico para o Tema Dark */
+body.dark-theme * {
+  scrollbar-color: rgba(148, 163, 184, 0.25) rgba(15, 23, 42, 0.4);
+}
+
+body.dark-theme ::-webkit-scrollbar-track {
+  background: rgba(15, 23, 42, 0.35);
+  border-radius: 999px;
+}
+
+body.dark-theme ::-webkit-scrollbar-thumb {
+  background-color: rgba(148, 163, 184, 0.28);
+  border-radius: 999px;
+}
+
+body.dark-theme ::-webkit-scrollbar-thumb:hover {
+  background-color: rgba(56, 189, 248, 0.55);
+}
+

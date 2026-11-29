@@ -121,11 +121,14 @@
         </p>
       </div>
       @if (passoAtual === 0) {
-      <button mat-raised-button
-        style="background-color: var(--text-brand); color: #ffffff; font-weight: 700; height: 40px; border-radius: 6px; padding: 0 16px; font-size: 13px; display: inline-flex; align-items: center; gap: 8px; border: none; cursor: pointer;"
-        (click)="iniciarNovoCadastroCurso()">
-        <mat-icon style="font-size: 20px; width: 20px; height: 20px;">add_to_photos</mat-icon> Criar Novo Treinamento
-      </button>
+
+        @if (obterRoleUsuarioLogado() !== 'MANAGER') {
+        <button mat-raised-button
+          style="background-color: var(--text-brand); color: #ffffff; font-weight: 700; height: 40px; border-radius: 6px; padding: 0 16px; font-size: 13px; display: inline-flex; align-items: center; gap: 8px; border: none; cursor: pointer;"
+          (click)="iniciarNovoCadastroCurso()">
+          <mat-icon style="font-size: 20px; width: 20px; height: 20px;">add_to_photos</mat-icon> Criar Novo Treinamento
+        </button>
+        }
 
       } @else {
       <button mat-stroked-button
@@ -264,6 +267,7 @@
               </button>
               }
 
+              @if (podeGerenciarCurso(curso)) {
               <button mat-flat-button
                 style="background-color: var(--brand-primary) !important; color: #ffffff; font-size: 12px; height: 34px; padding: 0 12px; border-radius: 4px; font-weight: 600;"
                 (click)="selecionarCursoParaGerenciar(curso)">
@@ -271,12 +275,24 @@
                   style="margin-right: 4px; font-size: 18px; width: 18px; height: 18px; display: inline-flex; align-items: center; justify-content: center;">settings</mat-icon>
                 Gerenciar
               </button>
+              }
+
+              @if (podeExcluirRascunho(curso)) {
+              <button type="button"
+                style="background: rgba(239, 68, 68, 0.12); border: 1px solid rgba(239, 68, 68, 0.35); color: #ef4444; border-radius: 4px; width: 34px; height: 34px; padding: 0; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;"
+                title="Excluir rascunho"
+                (click)="confirmarExclusaoRascunho(curso)">
+                <mat-icon style="font-size: 19px; width: 19px; height: 19px; line-height: 19px;">delete_outline</mat-icon>
+              </button>
+              }
+
             </div>
           </mat-card-actions>
         </mat-card>
         }
       </div>
       }
+
 
       @if (modoVisualizacaoCatalogo === 'lista') {
       <div
@@ -372,12 +388,24 @@
                   </button>
                   }
 
+                  @if (podeGerenciarCurso(curso)) {
                   <button mat-flat-button
                     style="background-color: var(--brand-primary) !important; color: #ffffff; font-size: 12px; height: 32px; padding: 0 12px; border-radius: 4px; font-weight: 600;"
                     (click)="selecionarCursoParaGerenciar(curso)">
                     <mat-icon style="margin-right: 4px; font-size: 16px; width: 16px; height: 16px;">settings</mat-icon>
                     Gerenciar
                   </button>
+                  }
+
+                  @if (podeExcluirRascunho(curso)) {
+                  <button type="button"
+                    style="background: rgba(239, 68, 68, 0.12); border: 1px solid rgba(239, 68, 68, 0.35); color: #ef4444; border-radius: 4px; width: 32px; height: 32px; padding: 0; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;"
+                    title="Excluir rascunho"
+                    (click)="confirmarExclusaoRascunho(curso)">
+                    <mat-icon style="font-size: 18px; width: 18px; height: 18px; line-height: 18px;">delete_outline</mat-icon>
+                  </button>
+                  }
+
                 </div>
               </td>
             </tr>
@@ -386,6 +414,7 @@
         </table>
       </div>
       }
+
 
       @if (totalPaginasAdmin > 1) {
       <div
@@ -764,19 +793,36 @@
 
 
         @if (perguntasQuiz.length > 0) {
-        <div style="display: flex; flex-direction: column; gap: 10px; width: 100%;">
+        <div style="display: flex; flex-direction: column; gap: 12px; width: 100%;">
           @for (q of perguntasQuiz; track q; let idx = $index) {
           <div
-            style="padding: 12px 16px; border-radius: 8px; background: var(--bg-subtle); border: 1px solid var(--border-color); display: flex; justify-content: space-between; align-items: flex-start; gap: 12px;">
-            <div style="flex: 1; min-width: 0;">
-              <div style="font-size: 13px; font-weight: 700; color: var(--text-primary); margin-bottom: 4px;">
+            style="padding: 14px 16px; border-radius: 10px; background: var(--bg-subtle); border: 1px solid var(--border-color); display: flex; justify-content: space-between; align-items: flex-start; gap: 12px;">
+            <div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px;">
+              <div
+                style="font-size: 13.5px; font-weight: 700; color: var(--text-primary); margin-bottom: 4px; line-height: 1.4;">
                 Questão {{ idx + 1 }}: {{ q.enunciado }}
               </div>
-              <div style="font-size: 12px; color: var(--text-muted); line-height: 1.4;">
-                A) {{ q.alternativaA }} • B) {{ q.alternativaB }} • C) {{ q.alternativaC }} • D) {{ q.alternativaD }}
-                <strong style="color: #10b981; margin-left: 8px;">(Gabarito: {{ q.respostaCorreta }})</strong>
+
+              <div style="display: flex; flex-direction: column; gap: 4px; font-size: 12.5px;">
+                <div [style.color]="q.respostaCorreta === 'A' ? '#10b981' : 'var(--text-muted)'"
+                  [style.font-weight]="q.respostaCorreta === 'A' ? '700' : '400'">
+                  A) {{ q.alternativaA }} <span *ngIf="q.respostaCorreta === 'A'">✓ (Gabarito)</span>
+                </div>
+                <div [style.color]="q.respostaCorreta === 'B' ? '#10b981' : 'var(--text-muted)'"
+                  [style.font-weight]="q.respostaCorreta === 'B' ? '700' : '400'">
+                  B) {{ q.alternativaB }} <span *ngIf="q.respostaCorreta === 'B'">✓ (Gabarito)</span>
+                </div>
+                <div [style.color]="q.respostaCorreta === 'C' ? '#10b981' : 'var(--text-muted)'"
+                  [style.font-weight]="q.respostaCorreta === 'C' ? '700' : '400'">
+                  C) {{ q.alternativaC }} <span *ngIf="q.respostaCorreta === 'C'">✓ (Gabarito)</span>
+                </div>
+                <div [style.color]="q.respostaCorreta === 'D' ? '#10b981' : 'var(--text-muted)'"
+                  [style.font-weight]="q.respostaCorreta === 'D' ? '700' : '400'">
+                  D) {{ q.alternativaD }} <span *ngIf="q.respostaCorreta === 'D'">✓ (Gabarito)</span>
+                </div>
               </div>
             </div>
+
             <div style="display: inline-flex; gap: 4px; flex-shrink: 0;">
               <button mat-icon-button type="button" (click)="editarQuestaoExistente(idx)" title="Editar esta questão"
                 style="color: var(--text-brand);">
@@ -791,6 +837,7 @@
           }
         </div>
         }
+
 
         <div
           style="text-align: right; margin-top: 12px; display: flex; justify-content: flex-end; gap: 12px; border-top: 1px solid var(--border-color); padding-top: 16px; width: 100%; box-sizing: border-box;">

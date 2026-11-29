@@ -1,4 +1,4 @@
-import { Injectable, NotFoundException, BadRequestException } from '@nestjs/common';
+import { Injectable, NotFoundException, BadRequestException, ForbiddenException } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 
 @Injectable()
@@ -193,6 +193,56 @@ export class TreinamentoService {
     });
   }
 
+  async excluirRascunho(treinamentoId: number, user: any) {
+    const idNum = Number(treinamentoId);
+    const curso = await this.validarPermissaoEdicaoCurso(idNum, user, false);
+
+    if (curso.ativo || curso.status_homologacao === 'PUBLICADO') {
+      throw new BadRequestException('Treinamentos já publicados não podem ser excluídos.');
+    }
+
+    const totalMatriculas = await this.prisma.matricula.count({
+      where: { treinamento_id: idNum },
+    });
+
+    if (totalMatriculas > 0) {
+      throw new BadRequestException('Este treinamento já possui matrículas vinculadas e não pode ser removido.');
+    }
+
+    return this.prisma.$transaction(async (tx) => {
+      await tx.kanbanCard.deleteMany({ where: { treinamento_id: idNum } });
+      await tx.treinamentoPublico.deleteMany({ where: { treinamento_id: idNum } });
+
+      const modulos = await tx.modulo.findMany({
+        where: { treinamento_id: idNum },
+        select: { id: true },
+      });
+      const moduloIds = modulos.map((m) => m.id);
+
+      if (moduloIds.length > 0) {
+        const aulas = await tx.aula.findMany({
+          where: { modulo_id: { in: moduloIds } },
+          select: { id: true },
+        });
+        const aulaIds = aulas.map((a) => a.id);
+
+        if (aulaIds.length > 0) {
+          await tx.quiz.deleteMany({ where: { aula_id: { in: aulaIds } } });
+          await tx.material.deleteMany({ where: { aula_id: { in: aulaIds } } });
+          await tx.aula.deleteMany({ where: { id: { in: aulaIds } } });
+        }
+
+        await tx.modulo.deleteMany({ where: { id: { in: moduloIds } } });
+      }
+
+      await tx.treinamento.delete({ where: { id: idNum } });
+
+      return {
+        success: true,
+        message: `Rascunho "${curso.titulo}" excluído permanentemente com sucesso.`,
+      };
+    });
+  }
 
 
   async vincularPublico(data: {
@@ -289,20 +339,78 @@ export class TreinamentoService {
     });
   }
 
-  async listarTreinamentosGerencial() {
-    const treinamentos = await this.prisma.treinamento.findMany({
+  private async validarPermissaoEdicaoCurso(treinamentoId: number, user: any, bloquearSeEmHomologacao = true) {
+    const curso = await this.prisma.treinamento.findUnique({
+      where: { id: Number(treinamentoId) },
+    });
+
+    if (!curso) {
+      throw new NotFoundException('Treinamento não localizado.');
+    }
+
+    const role = String(user?.role || '').toUpperCase();
+    const userId = Number(user?.id);
+
+    if (role === 'MANAGER') {
+      throw new ForbiddenException('Perfil Gerencial possui acesso apenas de leitura ao catálogo.');
+    }
+
+    if (role === 'CONTEUDISTA') {
+      if (Number(curso.criado_por_id) !== userId) {
+        throw new ForbiddenException('Você só pode editar ou gerenciar treinamentos criados por você.');
+      }
+      if (bloquearSeEmHomologacao && curso.status_homologacao === 'EM_HOMOLOGACAO') {
+        throw new ForbiddenException('Este treinamento está em análise pela Curadoria e não pode ser alterado no momento.');
+      }
+    }
+
+    return curso;
+  }
+
+  async listarTreinamentosGerencial(user?: any) {
+    const role = String(user?.role || '').toUpperCase();
+    const filtroWhere: any = {};
+
+    if (role === 'CONTEUDISTA' && user?.id) {
+      filtroWhere.criado_por_id = Number(user.id);
+    }
+
+    const cursos = await this.prisma.treinamento.findMany({
+      where: filtroWhere,
       orderBy: { id: 'desc' },
       include: {
-        modulos: { select: { id: true } },
+        _count: {
+          select: { modulos: true },
+        },
       },
     });
 
-    return treinamentos.map((t) => ({
-      ...t,
-      totalModulos: t.modulos.length,
-      statusCiclo: t.ativo ? 'PUBLICADO' : (t.status_homologacao || 'RASCUNHO'),
-    }));
+    return cursos.map((c) => {
+      let statusCiclo: 'PUBLICADO' | 'EM_HOMOLOGACAO' | 'AJUSTES_SOLICITADOS' | 'RASCUNHO' = 'RASCUNHO';
+      if (c.ativo || c.status_homologacao === 'PUBLICADO') {
+        statusCiclo = 'PUBLICADO';
+      } else if (c.status_homologacao === 'EM_HOMOLOGACAO') {
+        statusCiclo = 'EM_HOMOLOGACAO';
+      } else if (c.status_homologacao === 'AJUSTES_SOLICITADOS') {
+        statusCiclo = 'AJUSTES_SOLICITADOS';
+      }
+
+      return {
+        id: c.id,
+        titulo: c.titulo,
+        descricao: c.descricao || '',
+        carga_horaria: c.carga_horaria,
+        obrigatorio: c.obrigatorio,
+        ativo: c.ativo,
+        criado_por_id: c.criado_por_id,
+        status_homologacao: c.status_homologacao,
+        parecer_curadoria: c.parecer_curadoria || null,
+        statusCiclo,
+        totalModulos: c._count?.modulos || 0,
+      };
+    });
   }
+
 
   async listarProjetosAdmin() {
     const projetos = await this.prisma.treinamento.findMany({
@@ -405,6 +513,29 @@ export class TreinamentoService {
 
     await this.moverOuCriarCardKanban(cursoAtualizado, colunaRevisao.id);
 
+    const todosUsuarios = await this.prisma.user.findMany({
+      select: { id: true, role: true },
+    });
+
+    const aprovadores = todosUsuarios.filter((u) =>
+      ['CURADOR', 'MASTER'].includes(String(u.role || '').toUpperCase()),
+    );
+
+    if (aprovadores.length > 0) {
+      await Promise.all(
+        aprovadores.map((ap) =>
+          this.prisma.notification.create({
+            data: {
+              usuario_id: ap.id,
+              titulo: `Aguardando homologação: ${curso.titulo}`,
+              mensagem: 'Um novo treinamento foi submetido para auditoria e aprovação na Curadoria.',
+              lida: false,
+            },
+          }),
+        ),
+      );
+    }
+
     return {
       success: true,
       treinamentoId: curso.id,
@@ -412,6 +543,7 @@ export class TreinamentoService {
       message: 'Treinamento enviado para homologação da Curadoria! Ele ficará visível aos colaboradores após aprovação.',
     };
   }
+
 
   async devolverParaAjustes(treinamentoId: number, parecer: string, curadorId: number) {
     if (!parecer || parecer.trim().length < 5) {

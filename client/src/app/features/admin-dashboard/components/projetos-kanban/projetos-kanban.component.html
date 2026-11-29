@@ -21,15 +21,16 @@
 } @else {
 
   <div cdkDropListGroup 
-       style="padding: 24px; max-width: 1600px; margin: 0 auto; display: flex; gap: 20px; overflow-x: auto; align-items: flex-start; background: transparent; min-height: 70vh; animation: fadeIn 0.3s ease;">
+       style="padding: 24px; max-width: 1600px; margin: 0 auto; display: flex; gap: 20px; overflow-x: auto; align-items: flex-start; background: transparent; animation: fadeIn 0.3s ease;">
 
     <div *ngFor="let coluna of colunasKanbanAdmin" 
          cdkDropList
          [cdkDropListData]="coluna.cards"
          (cdkDropListDropped)="aoSoltarCardCurso($event, coluna.id)"
-         style="flex: 1; min-width: 320px; background: var(--bg-subtle); border-radius: 12px; border: 1px solid var(--border-color); padding: 14px; box-sizing: border-box; display: flex; flex-direction: column; gap: 12px; max-height: 80vh;">
+         style="flex: 1; min-width: 320px; background: var(--bg-subtle); border-radius: 12px; border: 1px solid var(--border-color); padding: 14px; box-sizing: border-box; display: flex; flex-direction: column; gap: 12px; height: calc(100vh - 230px); min-height: 460px;">
 
-      <div style="display: flex; justify-content: space-between; align-items: center; padding: 4px 6px;">
+      <!-- Cabeçalho fixo da coluna -->
+      <div style="display: flex; justify-content: space-between; align-items: center; padding: 4px 6px; flex-shrink: 0;">
         <span style="font-weight: 700; color: var(--text-primary); font-size: 14px; display: flex; align-items: center; gap: 8px;">
           <span [style.background]="coluna.cor" style="width: 10px; height: 10px; border-radius: 50%; display: inline-block; box-shadow: 0 0 8px rgba(0,0,0,0.2);"></span>
           {{ coluna.titulo }} 
@@ -39,25 +40,33 @@
         </span>
       </div>
 
-      <div style="display: flex; flex-direction: column; gap: 12px; overflow-y: auto; padding-right: 2px; min-height: 200px;">
+      <!-- Lista com scroll interno e cards não-espremíveis (flex-shrink: 0) -->
+      <div style="flex: 1; display: flex; flex-direction: column; gap: 12px; overflow-y: auto; padding-right: 4px; min-height: 120px;">
 
         <mat-card *ngFor="let curso of coluna.cards" 
                   cdkDrag
                   [cdkDragData]="curso"
-                  style="border-radius: 8px; box-shadow: var(--card-shadow); border: 1px solid var(--border-color); background: var(--bg-card); padding: 0; overflow: hidden; transition: transform 0.2s; cursor: grab;">
+                  style="flex-shrink: 0; border-radius: 8px; box-shadow: var(--card-shadow); border: 1px solid var(--border-color); background: var(--bg-card); padding: 0; overflow: hidden; transition: transform 0.2s; cursor: grab;">
           
-          <div [style.background]="coluna.cor" style="height: 5px; width: 100%;"></div>
+          <div [style.background]="curso.statusHomologacao === 'AJUSTES_SOLICITADOS' ? '#ef4444' : coluna.cor" style="height: 5px; width: 100%;"></div>
           
-          <div style="padding: 16px; display: flex; flex-direction: column; gap: 8px;">
-            <div style="font-weight: 700; color: var(--text-primary); font-size: 14px; letter-spacing: -0.3px; line-height: 1.3;">
-              {{ curso.titulo }}
+          <div style="padding: 14px 16px; display: flex; flex-direction: column; gap: 8px;">
+            <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 8px;">
+              <div style="font-weight: 700; color: var(--text-primary); font-size: 14px; letter-spacing: -0.3px; line-height: 1.35; word-break: break-word;">
+                {{ curso.titulo }}
+              </div>
+
+              <span *ngIf="curso.statusHomologacao === 'AJUSTES_SOLICITADOS'"
+                    style="flex-shrink: 0; background: rgba(239, 68, 68, 0.14); color: #ef4444; border: 1px solid rgba(239, 68, 68, 0.35); font-size: 10px; font-weight: 700; padding: 2px 7px; border-radius: 999px; white-space: nowrap;">
+                ⚠️ Ajustes
+              </span>
             </div>
             
-            <div style="color: var(--text-muted); font-size: 12px; line-height: 1.4; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;">
+            <div style="color: var(--text-muted); font-size: 12px; line-height: 1.45; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;">
               {{ curso.descricao || 'Sem descrição cadastrada pelo gestor.' }}
             </div>
 
-            <div style="margin-top: 6px; padding-top: 10px; border-top: 1px dashed var(--border-color); display: flex; justify-content: space-between; align-items: center; color: var(--text-secondary); font-size: 11px; font-weight: 600;">
+            <div style="margin-top: 4px; padding-top: 10px; border-top: 1px dashed var(--border-color); display: flex; justify-content: space-between; align-items: center; color: var(--text-secondary); font-size: 11px; font-weight: 600;">
               <span style="display: flex; align-items: center; gap: 4px;" matTooltip="Total de Módulos Configurados">
                 <mat-icon style="font-size: 14px; width: 14px; height: 14px; color: var(--text-muted);">view_module</mat-icon>
                 {{ curso.totalModulos }} {{ curso.totalModulos === 1 ? 'Módulo' : 'Módulos' }}
