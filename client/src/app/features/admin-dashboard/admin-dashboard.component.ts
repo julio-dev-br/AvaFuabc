@@ -1049,7 +1049,51 @@ export class AdminDashboardComponent implements OnInit {
     });
   }
 
+  podeSuspenderCurso(curso: any): boolean {
+    const role = String(this.obterRoleUsuarioLogado() || '').toUpperCase();
+    const estaPublicado = curso?.ativo === true || curso?.statusCiclo === 'PUBLICADO';
+    return role === 'MASTER' && estaPublicado;
+  }
 
+
+  confirmarSuspensaoCurso(curso: any): void {
+    if (!curso?.id) return;
+
+    const dialogRef = this.dialog.open(ConfirmDialogComponent, {
+      width: '450px',
+      data: {
+        titulo: 'Suspender Treinamento Publicado',
+        mensagem: `Deseja suspender imediatamente a publicação de "${curso.titulo}"? Ele será retirado do catálogo dos colaboradores, mantendo matrículas e certificados intactos.`,
+        exibirInputMotivo: true,
+        placeholderMotivo: 'Informe o motivo de compliance ou revisão técnica (mín. 5 caracteres)...',
+        textoConfirmar: 'Suspender Publicação',
+        corConfirmar: '#d97706',
+      },
+    });
+
+    dialogRef.afterClosed().subscribe((resultado: any) => {
+      if (!resultado) return;
+
+      const motivo = typeof resultado === 'object' ? String(resultado.motivo || '').trim() : 'Suspensão administrativa por compliance.';
+      if (motivo.length < 5) {
+        this.alerts.erro('Informe um motivo válido com pelo menos 5 caracteres para suspender o curso.');
+        return;
+      }
+
+      this.isLoadingCursos = true;
+      this.treinamentoService.suspenderTreinamentoPublicado(Number(curso.id), motivo).subscribe({
+        next: (res) => {
+          this.alerts.sucesso(res?.message || `Treinamento "${curso.titulo}" suspenso com sucesso!`);
+          this.carregarCatalogoGerencial();
+        },
+        error: (err) => {
+          this.isLoadingCursos = false;
+          const msg = err.error?.message || 'Não foi possível suspender o treinamento.';
+          this.alerts.erro(msg);
+        },
+      });
+    });
+  }
 
   finalizarEsteiraTreinamento(): void {
     if (!this.idCursoCriado) {

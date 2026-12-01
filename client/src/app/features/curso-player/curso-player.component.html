@@ -42,6 +42,7 @@
 
     <div class="card-progresso-premium"
       style="margin: 20px 0; padding: 20px; background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 12px; box-shadow: var(--card-shadow);">
+      @if (isDevMode) {
       <div
         style="margin-bottom: 15px; padding-bottom: 15px; border-bottom: 1px dashed var(--border-color); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
         <span
@@ -53,6 +54,8 @@
           ⚡ FORÇAR 100% ASSISTIDO (TESTE DEV)
         </button>
       </div>
+      }
+
       <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
         <span
           style="font-size: 14px; font-weight: 600; color: var(--text-primary); display: flex; align-items: center; gap: 6px;">

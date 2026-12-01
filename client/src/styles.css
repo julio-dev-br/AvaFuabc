@@ -694,3 +694,12 @@ body.dark-theme ::-webkit-scrollbar-thumb:hover {
   background-color: rgba(56, 189, 248, 0.55);
 }
 
+/* Troca instantânea e sem engasgos entre Light e Dark Theme */
+body.theme-switching *,
+body.theme-switching *::before,
+body.theme-switching *::after {
+  transition: none !important;
+  animation: none !important;
+}
+
+

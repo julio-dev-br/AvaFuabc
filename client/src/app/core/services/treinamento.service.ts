@@ -27,6 +27,14 @@ export class TreinamentoService {
     return this.http.get<any[]>(`${this.apiUrl}/gerencial`, { headers: this.obterHeaders() });
   }
 
+  suspenderTreinamentoPublicado(treinamentoId: number, motivo: string): Observable<any> {
+    return this.http.patch<any>(
+      `${this.apiUrl}/admin/suspender/${treinamentoId}`,
+      { motivo },
+      { headers: this.obterHeaders() },
+    );
+  }
+
   adicionarModulo(payload: { treinamentoId: number; titulo: string; ordem: number }): Observable<any> {
     return this.http.post<any>(`${this.apiUrl}/admin/modulos`, payload, { headers: this.obterHeaders() });
   }

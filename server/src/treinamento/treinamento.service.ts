@@ -386,14 +386,17 @@ export class TreinamentoService {
     });
 
     return cursos.map((c) => {
-      let statusCiclo: 'PUBLICADO' | 'EM_HOMOLOGACAO' | 'AJUSTES_SOLICITADOS' | 'RASCUNHO' = 'RASCUNHO';
+      let statusCiclo: 'PUBLICADO' | 'EM_HOMOLOGACAO' | 'AJUSTES_SOLICITADOS' | 'SUSPENSO' | 'RASCUNHO' = 'RASCUNHO';
       if (c.ativo || c.status_homologacao === 'PUBLICADO') {
         statusCiclo = 'PUBLICADO';
+      } else if (c.status_homologacao === 'SUSPENSO') {
+        statusCiclo = 'SUSPENSO';
       } else if (c.status_homologacao === 'EM_HOMOLOGACAO') {
         statusCiclo = 'EM_HOMOLOGACAO';
       } else if (c.status_homologacao === 'AJUSTES_SOLICITADOS') {
         statusCiclo = 'AJUSTES_SOLICITADOS';
       }
+
 
       return {
         id: c.id,
@@ -441,6 +444,10 @@ export class TreinamentoService {
         estagioFallback = '🚀 Cursos Publicados';
         corFallback = '#10b981';
         estagioIdFallback = 3;
+      } else if (statusReal === 'SUSPENSO') {
+        estagioFallback = '🛑 Suspenso (Compliance)';
+        corFallback = '#ef4444';
+        estagioIdFallback = 1;
       }
 
       return {
@@ -724,6 +731,70 @@ export class TreinamentoService {
       };
     });
   }
+
+  async suspenderTreinamentoPublicado(treinamentoId: number, motivo: string, usuarioId: number) {
+    if (!motivo || motivo.trim().length < 5) {
+      throw new BadRequestException('Informe um motivo claro (mínimo 5 caracteres) para suspender este treinamento.');
+    }
+
+    const curso = await this.prisma.treinamento.findUnique({
+      where: { id: Number(treinamentoId) },
+    });
+
+    if (!curso) {
+      throw new NotFoundException('Treinamento não localizado para suspensão.');
+    }
+
+    if (!curso.ativo && curso.status_homologacao !== 'PUBLICADO') {
+      throw new BadRequestException('Apenas treinamentos publicados podem ser suspensos.');
+    }
+
+    let colunaSuspenso = await this.prisma.kanbanColuna.findFirst({
+      where: { ordem: 1 },
+      orderBy: { id: 'asc' },
+    });
+
+    if (!colunaSuspenso) {
+      colunaSuspenso = await this.prisma.kanbanColuna.create({
+        data: {
+          usuario_id: Number(usuarioId),
+          titulo: '🛑 Suspensos / Revisão',
+          ordem: 1,
+          cor: '#ef4444',
+        },
+      });
+    }
+
+    const cursoSuspenso = await this.prisma.treinamento.update({
+      where: { id: curso.id },
+      data: {
+        ativo: false,
+        status_homologacao: 'SUSPENSO',
+        parecer_curadoria: `[SUSPENSO PELO MASTER]: ${motivo.trim()}`,
+      },
+    });
+
+    await this.moverOuCriarCardKanban(cursoSuspenso, colunaSuspenso.id);
+
+    if (curso.criado_por_id) {
+      await this.prisma.notification.create({
+        data: {
+          usuario_id: curso.criado_por_id,
+          titulo: `Treinamento suspenso: ${curso.titulo}`,
+          mensagem: `A governança (MASTER) suspendeu a publicação deste curso: "${motivo.trim()}"`,
+          lida: false,
+        },
+      });
+    }
+
+    return {
+      success: true,
+      treinamentoId: curso.id,
+      status: 'SUSPENSO',
+      message: `Treinamento "${curso.titulo}" suspenso com sucesso e retirado do portal dos colaboradores!`,
+    };
+  }
+
 
   async obterMetricasPainel() {
     const totalTreinamentos = await this.prisma.treinamento.count({ where: { ativo: true } });

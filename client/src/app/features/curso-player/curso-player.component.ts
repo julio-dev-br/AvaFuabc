@@ -59,6 +59,7 @@ export class CursoPlayerComponent implements OnInit, OnDestroy, AfterViewInit {
   public pesquisaReacaoRespondida = false;
   private pesquisaJaSolicitadaNaSessao = false;
 
+  public readonly isDevMode = !environment.production;
 
   public idAulaAtualInstanciada: number | null = null;
 
@@ -486,7 +487,8 @@ export class CursoPlayerComponent implements OnInit, OnDestroy, AfterViewInit {
   }
 
   public simularConclusaoInstantaneaDEV(): void {
-    if (!this.aulaAtiva) return;
+    if (!this.isDevMode || !this.aulaAtiva) return;
+
     if (!this.aulaAtiva.progresso_aulas) {
       this.aulaAtiva.progresso_aulas = [{}];
     }
@@ -504,6 +506,7 @@ export class CursoPlayerComponent implements OnInit, OnDestroy, AfterViewInit {
 
     this.forcarConclusaoProgressoIndividual(100);
   }
+
 
   private processarMensagemYouTube(event: MessageEvent): void {
     if (!event.origin.includes('youtube.com')) return;

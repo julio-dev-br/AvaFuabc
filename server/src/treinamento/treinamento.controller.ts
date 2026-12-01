@@ -119,6 +119,18 @@ export class TreinamentoController {
     return this.treinamentosService.finalizarEPublicarTreinamento(Number(id), usuarioId);
   }
 
+  @Patch('admin/suspender/:id')
+  @UseGuards(RolesGuard)
+  @Roles(Role.MASTER)
+  async suspenderTreinamentoPublicado(
+    @Param('id') id: string,
+    @Body('motivo') motivo: string,
+    @CurrentUser() user: any,
+  ) {
+    return this.treinamentosService.suspenderTreinamentoPublicado(Number(id), motivo, Number(user?.id));
+  }
+
+
   @Patch('admin/:id')
   @UseGuards(RolesGuard)
   @Roles(Role.MASTER, Role.CURADOR, Role.CONTEUDISTA, Role.ADMIN)

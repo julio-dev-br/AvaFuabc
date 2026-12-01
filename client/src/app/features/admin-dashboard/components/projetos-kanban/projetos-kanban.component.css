@@ -1,1 +1,6 @@
-/*  */
+.kanban-column,
+.kanban-card,
+.add-card-btn {
+  --mdc-elevated-card-container-color: var(--bg-card) !important;
+  transition: transform 0.15s ease, box-shadow 0.15s ease !important;
+}

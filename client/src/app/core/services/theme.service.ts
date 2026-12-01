@@ -28,6 +28,7 @@ export class ThemeService {
   }
 
   private ativarDarkMode(ativar: boolean): void {
+    document.body.classList.add('theme-switching');
     this.isDarkMode.set(ativar);
     if (ativar) {
       document.body.classList.add('dark-theme');
@@ -36,5 +37,10 @@ export class ThemeService {
       document.body.classList.remove('dark-theme');
       localStorage.setItem(this.STORAGE_KEY, 'light');
     }
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => {
+        document.body.classList.remove('theme-switching');
+      });
+    });
   }
 }

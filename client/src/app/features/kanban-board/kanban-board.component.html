@@ -10,7 +10,7 @@
     <h3 style="margin: 0 0 4px 0; color: var(--text-brand); font-size: 15px; font-weight: 700; letter-spacing: -0.3px;">
       Sincronizando Ecossistema
     </h3>
-    <p style="color: #64748b; font-size: 13px; font-weight: 500; margin: 0; letter-spacing: -0.1px;">
+    <p style="color: var(--text-secondary); font-size: 13px; font-weight: 500; margin: 0; letter-spacing: -0.1px;">
       Carregando quadro de tarefas...
     </p>
   </div>
@@ -18,13 +18,13 @@
 }
 
 @if (!isLoading) {
-<div style="margin-bottom: 20px; padding: 10 4px;">
+<div style="margin-bottom: 20px; padding: 10px 4px;">
   <h2
     style="margin: 0; font-size: 20px; font-weight: 700; color: var(--text-brand); letter-spacing: -0.5px; display: flex; align-items: center; gap: 8px;">
     <mat-icon style="color: var(--text-brand); font-size: 24px; width: 24px; height: 24px;">assignment</mat-icon>
     Quadro Kanban de Tarefas Pessoais
   </h2>
-  <p style="margin: 4px 0 0 0; color: #64748b; font-size: 14px; line-height: 1.4;">
+  <p style="margin: 4px 0 0 0; color: var(--text-secondary); font-size: 14px; line-height: 1.4;">
     Organize sua rotina de estudos de forma 100% isolada e confidencial. Planeje quais revisões, apostilas ou leituras
     regulamentares você executará hoje.
   </p>
@@ -74,15 +74,15 @@
                 style="width: 28px; height: 28px; display: inline-flex; align-items: center; justify-content: center; margin-top: -4px; margin-right: -6px; background: transparent; border: none; cursor: pointer;"
                 (click)="$event.stopPropagation();">
                 <mat-icon
-                  style="font-size: 20px; width: 20px; height: 20px; color: #475569 !important; display: flex; align-items: center; justify-content: center; margin: 0;">more_vert</mat-icon>
+                  style="font-size: 20px; width: 20px; height: 20px; color: var(--text-muted) !important; display: flex; align-items: center; justify-content: center; margin: 0;">more_vert</mat-icon>
               </button>
               <mat-menu #cardMenu="matMenu" xPosition="before">
                 <button mat-menu-item (click)="ativarEdicaoInline(card)">
                   <mat-icon style="color: var(--text-brand); font-size: 20px;">edit</mat-icon>
-                  <span style="font-size: 13px; font-weight: 500; color: #334155;">Editar Tarefa</span>
+                  <span style="font-size: 13px; font-weight: 500; color: var(--text-primary);">Editar Tarefa</span>
                 </button>
 
-                <div style="height: 1px; background-color: #f1f5f9; margin: 4px 0;"></div>
+                <div style="height: 1px; background-color: var(--border-color); margin: 4px 0;"></div>
 
                 <button mat-menu-item (click)="deletarCardReal(card.id, coluna.id)" style="color: #dc2626;">
                   <mat-icon style="color: #dc2626; font-size: 20px;">delete_outline</mat-icon>
@@ -93,7 +93,7 @@
 
             @if (card.descricao) {
             <p class="card-desc"
-              style="margin: 6px 0 0 0; color: #64748b; font-size: 12px; line-height: 1.4; word-break: break-word;">
+              style="margin: 6px 0 0 0; color: var(--text-secondary); font-size: 12px; line-height: 1.4; word-break: break-word;">
               {{ card.descricao }}
             </p>
             }
@@ -107,7 +107,7 @@
         <div class="empty-column-placeholder">Nenhuma tarefa</div>
         }
 
-      </div> 
+      </div>
 
       <div class="column-footer">
         @if (colunaIdSendoAdicionada === coluna.id) {
@@ -134,8 +134,8 @@
         </button>
         }
       </div>
-    </div> 
+    </div>
     }
-  </div> 
+  </div>
 </div>
 }
