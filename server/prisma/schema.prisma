@@ -15,8 +15,8 @@ model User {
   departamento_id        BigInt?
   cargo_id               BigInt?
   matricula              String?
-  empresa_nome           String?   @db.VarChar(150) 
-  cargo_nome             String?   @db.VarChar(150) 
+  empresa_nome           String?   @db.VarChar(150)
+  cargo_nome             String?   @db.VarChar(150)
   centro_custo           String?   @db.VarChar(30)
   centro_custo_descricao String?   @db.VarChar(150)
   name                   String?
@@ -39,9 +39,10 @@ model User {
   respostas_forum RespostaForum[]
   kanban_colunas  KanbanColuna[]
 
-  salas_chat     SalaChat[]
-  mensagens_chat MensagemChat[]
+  salas_chat         SalaChat[]
+  mensagens_chat     MensagemChat[]
   leituras_materiais LeituraMaterial[]
+  pesquisas_reacao   PesquisaReacao[]
 }
 
 model Treinamento {
@@ -61,14 +62,13 @@ model Treinamento {
   createdAt          DateTime  @default(now()) @map("created_at")
 
   // Relacionamentos
-  publicos   TreinamentoPublico[]
-  trilhas    TrilhaTreinamento[]
-  modulos    Modulo[]
-  matriculas Matricula[]
-
-  kanban_cards KanbanCard[]
+  publicos         TreinamentoPublico[]
+  trilhas          TrilhaTreinamento[]
+  modulos          Modulo[]
+  matriculas       Matricula[]
+  kanban_cards     KanbanCard[]
+  pesquisas_reacao PesquisaReacao[]
 }
-
 
 model TreinamentoPublico {
   id             Int    @id @default(autoincrement())
@@ -147,7 +147,6 @@ model LeituraMaterial {
   @@unique([usuario_id, material_id])
 }
 
-
 model Quiz {
   id          Int     @id @default(autoincrement())
   aula_id     Int?
@@ -212,7 +211,8 @@ model Matricula {
   certificados    Certificado[]
 
   // Relações reversas
-  respostas_quiz QuizResponse[] // ➔ Permite buscar todas as respostas dadas nesta matrícula
+  respostas_quiz  QuizResponse[] // ➔ Permite buscar todas as respostas dadas nesta matrícula
+  pesquisa_reacao PesquisaReacao?
 
   // 🛡️ BLOQUEIO SUPREMO: Impede fisicamente que o mesmo aluno tenha duas matrículas no mesmo curso!
   @@unique([usuario_id, treinamento_id])
@@ -334,4 +334,32 @@ model MensagemChat {
   // Relacionamentos
   sala SalaChat @relation(fields: [sala_id], references: [id], onDelete: Cascade)
   user User     @relation(fields: [usuario_id], references: [id], onDelete: Cascade) // 🚀 Conecta com o User!
+}
+
+// 🌟 NOVO: Pesquisa de Reação em 8 Steps (0 a 5 estrelas + sugestões)
+model PesquisaReacao {
+  id             Int  @id @default(autoincrement())
+  usuario_id     Int
+  treinamento_id Int
+  matricula_id   Int? @unique
+
+  // Steps 1 a 7: Avaliação em estrelas (0 a 5)
+  nota_material_didatico        Int
+  nota_carga_horaria            Int
+  nota_tema_motivador           Int
+  nota_novos_conhecimentos      Int
+  nota_riqueza_informacoes      Int
+  nota_aplicabilidade_pratica   Int
+  nota_crescimento_profissional Int
+
+  // Step 8: Feedback aberto
+  sugestoes_melhorias String?  @db.Text
+  media_geral         Float    @default(0)
+  created_at          DateTime @default(now())
+
+  user        User        @relation(fields: [usuario_id], references: [id], onDelete: Cascade)
+  treinamento Treinamento @relation(fields: [treinamento_id], references: [id], onDelete: Cascade)
+  matricula   Matricula?  @relation(fields: [matricula_id], references: [id], onDelete: SetNull)
+
+  @@unique([usuario_id, treinamento_id])
 }

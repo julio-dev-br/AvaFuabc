@@ -11,6 +11,8 @@ import { ComunicadosComponent } from './components/comunicados/comunicados.compo
 import { ProjetosKanbanComponent } from './components/projetos-kanban/projetos-kanban.component';
 import { ThemeService } from '../../core/services/theme.service';
 import { ConfirmDialogComponent } from '../../core/components/confirm-dialog.component';
+import { PesquisaReacaoAdminComponent } from './pesquisa-reacao-admin/pesquisa-reacao-admin.component';
+
 
 // Angular Material Modules
 import { MatTableModule } from '@angular/material/table';
@@ -70,7 +72,8 @@ Chart.register(...registerables);
     ProjetosKanbanComponent,
     ModalMateriaisComponent,
     MatExpansionModule,
-    MatProgressBarModule
+    MatProgressBarModule,
+    PesquisaReacaoAdminComponent
   ],
   templateUrl: './admin-dashboard.component.html',
   styleUrl: './admin-dashboard.component.css'

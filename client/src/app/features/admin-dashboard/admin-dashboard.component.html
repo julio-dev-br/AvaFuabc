@@ -107,6 +107,13 @@
     }
   </div>
   }
+
+  @if (abaAtiva === 'pesquisa-reacao') {
+  <div style="display: flex; flex-direction: column; gap: 24px; width: 100%;">
+    <app-pesquisa-reacao-admin />
+  </div>
+  }
+
   @if (abaAtiva === 'cadastro') {
   <div style="display: flex; flex-direction: column; gap: 24px; width: 100%;">
     <div
@@ -122,13 +129,13 @@
       </div>
       @if (passoAtual === 0) {
 
-        @if (obterRoleUsuarioLogado() !== 'MANAGER') {
-        <button mat-raised-button
-          style="background-color: var(--text-brand); color: #ffffff; font-weight: 700; height: 40px; border-radius: 6px; padding: 0 16px; font-size: 13px; display: inline-flex; align-items: center; gap: 8px; border: none; cursor: pointer;"
-          (click)="iniciarNovoCadastroCurso()">
-          <mat-icon style="font-size: 20px; width: 20px; height: 20px;">add_to_photos</mat-icon> Criar Novo Treinamento
-        </button>
-        }
+      @if (obterRoleUsuarioLogado() !== 'MANAGER') {
+      <button mat-raised-button
+        style="background-color: var(--text-brand); color: #ffffff; font-weight: 700; height: 40px; border-radius: 6px; padding: 0 16px; font-size: 13px; display: inline-flex; align-items: center; gap: 8px; border: none; cursor: pointer;"
+        (click)="iniciarNovoCadastroCurso()">
+        <mat-icon style="font-size: 20px; width: 20px; height: 20px;">add_to_photos</mat-icon> Criar Novo Treinamento
+      </button>
+      }
 
       } @else {
       <button mat-stroked-button
@@ -280,9 +287,9 @@
               @if (podeExcluirRascunho(curso)) {
               <button type="button"
                 style="background: rgba(239, 68, 68, 0.12); border: 1px solid rgba(239, 68, 68, 0.35); color: #ef4444; border-radius: 4px; width: 34px; height: 34px; padding: 0; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;"
-                title="Excluir rascunho"
-                (click)="confirmarExclusaoRascunho(curso)">
-                <mat-icon style="font-size: 19px; width: 19px; height: 19px; line-height: 19px;">delete_outline</mat-icon>
+                title="Excluir rascunho" (click)="confirmarExclusaoRascunho(curso)">
+                <mat-icon
+                  style="font-size: 19px; width: 19px; height: 19px; line-height: 19px;">delete_outline</mat-icon>
               </button>
               }
 
@@ -400,9 +407,9 @@
                   @if (podeExcluirRascunho(curso)) {
                   <button type="button"
                     style="background: rgba(239, 68, 68, 0.12); border: 1px solid rgba(239, 68, 68, 0.35); color: #ef4444; border-radius: 4px; width: 32px; height: 32px; padding: 0; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;"
-                    title="Excluir rascunho"
-                    (click)="confirmarExclusaoRascunho(curso)">
-                    <mat-icon style="font-size: 18px; width: 18px; height: 18px; line-height: 18px;">delete_outline</mat-icon>
+                    title="Excluir rascunho" (click)="confirmarExclusaoRascunho(curso)">
+                    <mat-icon
+                      style="font-size: 18px; width: 18px; height: 18px; line-height: 18px;">delete_outline</mat-icon>
                   </button>
                   }
 

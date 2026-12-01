@@ -1,3 +1,7 @@
+import { MatDialog, MatDialogModule } from '@angular/material/dialog';
+import { PesquisaReacaoService } from '../../core/services/pesquisa-reacao.service';
+import { PesquisaReacaoDialogComponent } from '../../core/components/pesquisa-reacao-dialog/pesquisa-reacao-dialog.component';
+
 import { Component, OnInit, OnDestroy, inject, AfterViewInit, NgZone } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
@@ -49,6 +53,12 @@ export class CursoPlayerComponent implements OnInit, OnDestroy, AfterViewInit {
   private sanitizer = inject(DomSanitizer);
   private chatApiService = inject(ChatApiService);
   private zone = inject(NgZone);
+
+  private dialog = inject(MatDialog);
+  private pesquisaReacaoService = inject(PesquisaReacaoService);
+  public pesquisaReacaoRespondida = false;
+  private pesquisaJaSolicitadaNaSessao = false;
+
 
   public idAulaAtualInstanciada: number | null = null;
 
@@ -131,6 +141,14 @@ export class CursoPlayerComponent implements OnInit, OnDestroy, AfterViewInit {
     this.treinamentoService.obterConteudoCurso(id).subscribe({
       next: (dados) => {
         this.curso = dados;
+
+        this.pesquisaReacaoService.obterMinhaPesquisa(id).subscribe({
+          next: (res) => {
+            this.pesquisaReacaoRespondida = !!res?.respondida;
+          },
+          error: () => { },
+        });
+
         this.isLoading = false;
 
         if (dados?.modulos?.[0]?.aulas?.[0]) {
@@ -369,11 +387,85 @@ export class CursoPlayerComponent implements OnInit, OnDestroy, AfterViewInit {
         if (percentual >= 100) {
           this.aulaAtiva.progresso_aulas[0].percentual = 100;
           this.aulaAtiva.progresso_aulas[0].concluida = true;
+          this.verificarConclusaoCursoEDispararPesquisa();
         }
+
       },
       error: (err) => console.error('❌ Falha ao sincronizar métricas de progresso:', err)
     });
   }
+
+
+  private todasAulasDoCursoConcluidas(): boolean {
+    const modulos = this.curso?.modulos || [];
+    if (modulos.length === 0) return false;
+    for (const mod of modulos) {
+      const aulas = mod?.aulas || [];
+      for (const aula of aulas) {
+        const concluida = aula?.progresso_aulas?.[0]?.concluida || aula?.id === this.aulaAtiva?.id;
+        if (!concluida) return false;
+      }
+    }
+    return true;
+  }
+
+  private ehUltimaAulaDoCurso(): boolean {
+    const modulos = this.curso?.modulos || [];
+    if (modulos.length === 0) return true;
+    const ultimoModulo = modulos[modulos.length - 1];
+    const aulasUltimoMod = ultimoModulo?.aulas || [];
+    if (aulasUltimoMod.length === 0) return true;
+    const ultimaAula = aulasUltimoMod[aulasUltimoMod.length - 1];
+    return Number(ultimaAula?.id) === Number(this.aulaAtiva?.id);
+  }
+
+  private verificarConclusaoCursoEDispararPesquisa(): void {
+    if (!this.curso?.id || this.pesquisaReacaoRespondida || this.pesquisaJaSolicitadaNaSessao) {
+      return;
+    }
+    if (!this.ehUltimaAulaDoCurso()) {
+      return;
+    }
+
+    this.pesquisaReacaoService.obterMinhaPesquisa(Number(this.curso.id)).subscribe({
+      next: (res) => {
+        this.pesquisaReacaoRespondida = !!res?.respondida;
+        if (!this.pesquisaReacaoRespondida && !this.pesquisaJaSolicitadaNaSessao) {
+          this.pesquisaJaSolicitadaNaSessao = true;
+          this.abrirPesquisaReacao();
+        }
+      },
+      error: () => {
+        if (!this.pesquisaJaSolicitadaNaSessao) {
+          this.pesquisaJaSolicitadaNaSessao = true;
+          this.abrirPesquisaReacao();
+        }
+      },
+    });
+  }
+
+
+  public abrirPesquisaReacao(): void {
+    if (!this.curso?.id) return;
+    const dialogRef = this.dialog.open(PesquisaReacaoDialogComponent, {
+      width: '540px',
+      maxWidth: '95vw',
+      disableClose: true,
+      data: {
+        treinamentoId: Number(this.curso.id),
+        treinamentoTitulo: this.curso.titulo || 'Treinamento Corporativo',
+      },
+    });
+
+    dialogRef.afterClosed().subscribe((respondeu: boolean) => {
+      if (respondeu) {
+        this.pesquisaReacaoRespondida = true;
+      }
+    });
+  }
+
+
+
 
   public executarPlayCortinaSegura(): void {
     this.videoJaTevePlayReal = true;

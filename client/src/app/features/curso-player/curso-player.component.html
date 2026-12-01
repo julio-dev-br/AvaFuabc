@@ -102,6 +102,7 @@
             📝 INICIAR AVALIAÇÃO AGORA
           </button>
         </div>
+
       </div>
     </div>
 
@@ -127,17 +128,30 @@
           <mat-icon style="margin-right: 8px; font-size: 20px; width: 20px; height: 20px;">assignment</mat-icon>
           Fazer Avaliação
         </button>
+
         <button mat-raised-button [routerLink]="['/dashboard/forum/aula', aulaAtiva?.id]"
           style="background-color: var(--brand-primary); color: #ffffff; padding: 0 20px; font-size: 14px; font-weight: 600; height: 40px; border: none; cursor: pointer; border-radius: 6px; display: inline-flex; align-items: center; justify-content: center; min-width: 160px; flex: 1; max-width: 240px;">
           <mat-icon style="margin-right: 8px; font-size: 20px; width: 20px; height: 20px;">chat</mat-icon>
           Fórum de Dúvidas
         </button>
+
+        <button mat-stroked-button type="button" (click)="abrirPesquisaReacao()"
+          [style.borderColor]="pesquisaReacaoRespondida ? '#10b981' : '#f59e0b'"
+          [style.color]="pesquisaReacaoRespondida ? '#10b981' : '#f59e0b'"
+          style="padding: 0 20px; font-size: 14px; font-weight: 700; height: 40px; cursor: pointer; border-radius: 6px; display: inline-flex; align-items: center; justify-content: center; min-width: 180px; flex: 1; max-width: 250px;">
+          <mat-icon style="margin-right: 8px; font-size: 20px; width: 20px; height: 20px;">
+            {{ pesquisaReacaoRespondida ? 'check_circle' : 'star_rate' }}
+          </mat-icon>
+          {{ pesquisaReacaoRespondida ? 'Avaliação Enviada' : 'Avaliar Treinamento' }}
+        </button>
       </div>
+
 
       @if (aulaAtiva?.materiais && aulaAtiva?.materiais.length > 0) {
       <div
         style="margin-top: 24px; padding: 20px; background: var(--bg-subtle); border: 1px solid var(--border-color); border-radius: 10px; box-sizing: border-box;">
-        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 14px;">
+        <div
+          style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 14px;">
           <h3
             style="margin: 0; color: var(--text-brand); font-weight: 700; font-size: 15px; display: flex; align-items: center; gap: 8px;">
             <mat-icon style="color: var(--text-brand);">library_books</mat-icon> Materiais de Apoio Disponíveis
@@ -153,9 +167,7 @@
 
         <div style="display: flex; flex-wrap: wrap; gap: 12px; width: 100%;">
           @for (material of aulaAtiva.materiais; track material.id) {
-          <a mat-stroked-button
-            [href]="configurarUrlMaterial(material.url)"
-            target="_blank"
+          <a mat-stroked-button [href]="configurarUrlMaterial(material.url)" target="_blank"
             (click)="marcarMaterialComoLido(material)"
             [style.border-color]="material.lido ? '#10b981' : 'var(--text-brand)'"
             [style.color]="material.lido ? '#10b981' : 'var(--text-brand)'"
@@ -166,7 +178,8 @@
             </mat-icon>
             {{ material.nome }}
             @if (material.lido) {
-            <span style="margin-left: 8px; font-size: 11px; font-weight: 700; background: rgba(16, 185, 129, 0.18); color: #10b981; padding: 2px 8px; border-radius: 999px;">
+            <span
+              style="margin-left: 8px; font-size: 11px; font-weight: 700; background: rgba(16, 185, 129, 0.18); color: #10b981; padding: 2px 8px; border-radius: 999px;">
               Lido
             </span>
             }

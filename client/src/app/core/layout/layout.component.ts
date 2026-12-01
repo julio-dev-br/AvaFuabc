@@ -105,6 +105,7 @@ export class LayoutComponent implements OnInit, OnDestroy {
           if (parte === 'projetos') textoTraduzido = 'Projetos Kanban';
           if (parte === 'chat') textoTraduzido = 'Chat Central (RH)';
           if (parte === 'homologar') textoTraduzido = 'Homologação de Curso';
+          if (parte === 'pesquisa-reacao') textoTraduzido = 'Pesquisa de Reação';
 
           this.breadcrumbs.push({ texto: textoTraduzido, url: urlAcumulada });
         }

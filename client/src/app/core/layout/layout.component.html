@@ -118,6 +118,14 @@
                 @if (!sidebarColapsada) { <span
                     style="font-weight: 600; font-size: 14px; animation: fadeIn 0.2s ease-out;">Comunicados</span> }
             </a>
+            <a mat-button routerLink="/admin/pesquisa-reacao" routerLinkActive="active-saas-link"
+                [matTooltip]="sidebarColapsada ? 'Pesquisa de Reação' : ''" matTooltipPosition="right"
+                style="width: 100%; padding: 12px 16px; display: flex !important; align-items: center !important; justify-content: flex-start !important; gap: 12px; border-radius: 8px; border: none; cursor: pointer; text-align: left; color: var(--text-muted); background: transparent; text-decoration: none; overflow: hidden; box-sizing: border-box;">
+                <mat-icon style="flex-shrink: 0;">star_rate</mat-icon>
+                @if (!sidebarColapsada) { <span
+                    style="font-weight: 600; font-size: 14px; animation: fadeIn 0.2s ease-out;">Pesquisa de Reação</span> }
+            </a>
+
             <a mat-button routerLink="/admin/chat" routerLinkActive="active-saas-link"
                 [matTooltip]="sidebarColapsada ? 'Chat Central' : ''" matTooltipPosition="right"
                 style="width: 100%; padding: 12px 16px; display: flex !important; align-items: center !important; justify-content: flex-start !important; gap: 12px; border-radius: 8px; border: none; cursor: pointer; text-align: left; color: var(--text-muted); background: transparent; text-decoration: none; overflow: hidden; box-sizing: border-box;">

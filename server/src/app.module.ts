@@ -16,6 +16,7 @@ import { GeminiModule } from './gemini/gemini.module';
 import { ChatModule } from './chat/chat.module';
 import { ProtheusMockController } from './integracao/protheus/protheus.controller';
 import { ProtheusModule } from './integracao/protheus/protheus.module';
+import { PesquisaReacaoModule } from './pesquisa-reacao/pesquisa-reacao.module';
 
 @Module({
   imports: [
@@ -25,6 +26,7 @@ import { ProtheusModule } from './integracao/protheus/protheus.module';
     AuthModule,
     MatriculaModule,
     TreinamentoModule, 
+    PesquisaReacaoModule,
     QuizzesModule,
     CertificadosModule,
     ForumModule,
