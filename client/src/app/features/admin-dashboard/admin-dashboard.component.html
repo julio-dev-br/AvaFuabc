@@ -783,33 +783,41 @@
               <input matInput [(ngModel)]="novaQuestao.alternativaD" placeholder="Texto da opção D">
             </mat-form-field>
           </div>
+
           <div
-            style="display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; margin-top: 4px;">
-            <div style="display: flex; align-items: center; gap: 12px;">
+            style="display: flex; justify-content: space-between; align-items: center; gap: 14px; flex-wrap: wrap; margin-top: 4px; padding-top: 12px; border-top: 1px solid var(--border-color);">
+            <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
               <span style="font-size: 13px; font-weight: 700; color: var(--text-primary);">Gabarito Oficial:</span>
-              <mat-radio-group [(ngModel)]="novaQuestao.respostaCorreta" style="display: flex; gap: 16px;">
-                <mat-radio-button value="A" color="primary"
-                  style="font-weight: 600; font-size: 13px;">A</mat-radio-button>
-                <mat-radio-button value="B" color="primary"
-                  style="font-weight: 600; font-size: 13px;">B</mat-radio-button>
-                <mat-radio-button value="C" color="primary"
-                  style="font-weight: 600; font-size: 13px;">C</mat-radio-button>
-                <mat-radio-button value="D" color="primary"
-                  style="font-weight: 600; font-size: 13px;">D</mat-radio-button>
+              <mat-radio-group [(ngModel)]="novaQuestao.respostaCorreta"
+                style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+                @for (letra of ['A', 'B', 'C', 'D']; track letra) {
+                <div class="quiz-option-card" (click)="novaQuestao.respostaCorreta = letra"
+                  [style.border-color]="novaQuestao.respostaCorreta === letra ? 'var(--text-brand)' : 'var(--border-color)'"
+                  [style.background-color]="novaQuestao.respostaCorreta === letra ? 'var(--bg-active-link)' : 'var(--bg-card)'"
+                  style="padding: 4px 12px 4px 6px; border-radius: 8px; display: inline-flex; align-items: center;">
+                  <mat-radio-button [value]="letra" color="primary"
+                    style="font-weight: 700; font-size: 13px; color: var(--text-primary);">
+                    {{ letra }}
+                  </mat-radio-button>
+                </div>
+                }
               </mat-radio-group>
             </div>
 
             <button mat-stroked-button
-              style="color: var(--text-brand); border-color: var(--text-brand); height: 36px; font-weight: 600; border-radius: 6px;"
+              style="color: var(--text-brand); border-color: var(--text-brand); height: 38px; font-weight: 600; border-radius: 8px; padding: 0 16px;"
               [disabled]="!novaQuestao.enunciado.trim() || !novaQuestao.respostaCorreta"
               (click)="adicionarQuestaoMemoria()">
-              <mat-icon style="font-size: 18px; width: 18px; height: 18px; vertical-align: middle;">
+              <mat-icon style="font-size: 18px; width: 18px; height: 18px; vertical-align: middle; margin-right: 4px;">
                 {{ indiceQuestaoEmEdicao !== null ? 'check' : 'add' }}
               </mat-icon>
-              {{ indiceQuestaoEmEdicao !== null ? 'Atualizar Questão #' + (indiceQuestaoEmEdicao + 1) : 'Inserir na
-              Esteira' }}
+              {{ indiceQuestaoEmEdicao !== null ? 'Atualizar Questão #' + (indiceQuestaoEmEdicao + 1) : 'Inserir na Esteira' }}
             </button>
           </div>
+
+
+
+
         </div>
 
         <div
@@ -1032,8 +1040,6 @@
 
     </mat-card>
     }
-
-
 
   </div>
   }

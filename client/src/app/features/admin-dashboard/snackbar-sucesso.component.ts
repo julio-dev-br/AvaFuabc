@@ -10,17 +10,17 @@ import { MAT_SNACK_BAR_DATA, MatSnackBarRef } from '@angular/material/snack-bar'
   imports: [CommonModule, MatIconModule, MatButtonModule],
 
   template: `
-  <div style="display: flex; align-items: center; justify-content: space-between; min-width: 320px; padding: 14px 16px; background-color: #10b981 !important; border-radius: 6px; margin: -14px -24px; box-shadow: 0 6px 16px rgba(16, 185, 129, 0.2); font-family: 'Roboto', sans-serif; position: relative; overflow: hidden;">
-    <div style="display: flex; align-items: center; gap: 10px; padding-bottom: 2px;">
-      <mat-icon style="color: #ffffff !important; vertical-align: middle;">check_circle</mat-icon>
-      <span style="color: #ffffff !important; font-size: 14px; font-weight: 600; line-height: 1.4; letter-spacing: -0.2px;">
+  <div style="display: flex; align-items: center; justify-content: space-between; width: 100%; box-sizing: border-box; padding: 14px 16px; background-color: #10b981 !important; border-radius: 8px; box-shadow: 0 6px 16px rgba(16, 185, 129, 0.25); font-family: 'Roboto', sans-serif; position: relative; overflow: hidden;">
+    <div style="display: flex; align-items: center; gap: 10px; padding-bottom: 2px; min-width: 0; flex: 1;">
+      <mat-icon style="color: #ffffff !important; font-size: 22px; width: 22px; height: 22px; flex-shrink: 0;">check_circle</mat-icon>
+      <span style="color: #ffffff !important; font-size: 14px; font-weight: 600; line-height: 1.4; letter-spacing: -0.2px; word-break: break-word;">
         {{ data }}
       </span>
     </div>
     <button mat-icon-button (click)="snackBarRef.dismissWithAction()" 
-            style="color: rgba(255, 255, 255, 0.7) !important; width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; min-width: auto; padding: 0; margin-left: 16px; z-index: 10; border: none; background: transparent; cursor: pointer; transition: color 0.2s;"
+            style="color: rgba(255, 255, 255, 0.75) !important; width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; min-width: auto; padding: 0; margin-left: 12px; z-index: 10; border: none; background: transparent; cursor: pointer; flex-shrink: 0; transition: color 0.2s;"
             onmouseover="this.style.color='#ffffff'"
-            onmouseout="this.style.color='rgba(255, 255, 255, 0.7)'">
+            onmouseout="this.style.color='rgba(255, 255, 255, 0.75)'">
       <mat-icon style="font-size: 18px; width: 18px; height: 18px; display: flex; align-items: center; justify-content: center; margin: 0; color: inherit;">close</mat-icon>
     </button>
 
@@ -41,7 +41,6 @@ import { MAT_SNACK_BAR_DATA, MatSnackBarRef } from '@angular/material/snack-bar'
   }
 `]
 })
-
 export class SnackbarSucessoComponent {
   public data = inject(MAT_SNACK_BAR_DATA);
   public snackBarRef = inject(MatSnackBarRef<SnackbarSucessoComponent>);

@@ -68,6 +68,8 @@ export class LayoutComponent implements OnInit, OnDestroy {
     this.carregarDadosPerfilReal();
     this.carregarNotificacoes();
 
+    this.menuMobileAberto = false;
+
     this.routerSub = this.router.events
       .pipe(filter((event) => event instanceof NavigationEnd))
       .subscribe(() => {

@@ -54,3 +54,15 @@ mat-card {
     width: 100% !important;
   }
 }
+
+@media (max-width: 600px) {
+  .quiz-container button[mat-raised-button],
+  .quiz-container button[mat-flat-button] {
+    width: 100% !important;
+  }
+
+  .score-box-divider {
+    border-left: none !important;
+    padding-left: 0 !important;
+  }
+}

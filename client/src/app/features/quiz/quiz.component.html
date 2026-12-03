@@ -86,13 +86,13 @@
             style="display: flex; flex-direction: column; gap: 10px; width: 100%;"
             (change)="selecionarAlternativa(pergunta.id, $event.value)">
             @for (alternativa of pergunta.alternativas; track alternativa.id; let altIdx = $index) {
-            <div class="quiz-option-card">
-              <mat-radio-button class="quiz-option-row"
+            <div class="quiz-option-card" (click)="radioBtn._inputElement.nativeElement.click()">
+              <mat-radio-button #radioBtn class="quiz-option-row"
                 style="font-size: 14px; color: var(--text-primary); width: 100%;" [value]="alternativa.id">
                 <div style="display: flex; align-items: center; gap: 10px; padding: 2px 0;">
                   <span
                     style="width: 24px; height: 24px; border-radius: 6px; background: var(--bg-card); border: 1px solid var(--border-color); color: var(--text-brand); font-size: 12px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;">
-                    {{ ['A', 'B', 'C', 'D', 'E'][altIdx] || (altIdx + 1) }}
+                    {{ 'ABCDE'[altIdx] || (altIdx + 1) }}
                   </span>
                   <span
                     style="white-space: normal; line-height: 1.45; display: inline-block; word-break: break-word; color: var(--text-primary);">
@@ -104,6 +104,7 @@
             }
           </mat-radio-group>
         </mat-card-content>
+
       </mat-card>
       }
       }

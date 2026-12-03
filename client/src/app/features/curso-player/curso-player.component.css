@@ -362,3 +362,42 @@
     font-size: 14px !important;
   }
 }
+
+@media (max-width: 1024px) {
+  .player-grid-container {
+    grid-template-columns: 1fr !important;
+    gap: 20px !important;
+  }
+
+  .sidebar-section {
+    width: 100% !important;
+    max-width: 100% !important;
+  }
+}
+
+@media (max-width: 600px) {
+
+  .aula-detalhes button[mat-raised-button],
+  .aula-detalhes button[mat-stroked-button] {
+    max-width: 100% !important;
+    width: 100% !important;
+    flex: 1 1 100% !important;
+  }
+}
+
+@media (max-width: 480px) {
+  .aluno-chat-wrapper {
+    right: 12px !important;
+    bottom: 12px !important;
+  }
+
+  .janela-chat-aluno-card {
+    position: fixed !important;
+    right: 12px !important;
+    left: 12px !important;
+    bottom: 76px !important;
+    width: auto !important;
+    max-width: calc(100vw - 24px) !important;
+    max-height: 72vh !important;
+  }
+}

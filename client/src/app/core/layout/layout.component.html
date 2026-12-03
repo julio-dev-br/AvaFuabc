@@ -22,6 +22,14 @@
 }
 <div
     style="display: flex; min-height: 100vh; background-color: var(--bg-page); font-family: 'Inter', sans-serif; overflow-x: hidden; transition: background-color 0.25s ease;">
+
+    @if (menuMobileAberto) {
+    <div (click)="menuMobileAberto = false"
+        style="position: fixed; inset: 0; background: rgba(15, 23, 42, 0.55); backdrop-filter: blur(2px); z-index: 140;">
+    </div>
+    }
+
+
     <aside class="sidebar-container" [class.colapsada]="sidebarColapsada" [class.aberta-mobile]="menuMobileAberto"
         style="background-color: var(--bg-card); 
          border-right: 1px solid var(--border-color);
@@ -51,7 +59,7 @@
             </div>
             }
         </div>
-        <nav style="display: flex; flex-direction: column; gap: 8px; flex: 1;"
+        <nav style="display: flex; flex-direction: column; gap: 8px; flex: 1; overflow-y: auto; overflow-x: hidden;"
             [style.min-width]="sidebarColapsada ? '0px' : '250px'">
             @if (!estaNoPainelAdmin()) {
             <a mat-button routerLink="/dashboard/cursos" routerLinkActive="active-saas-link"
@@ -123,7 +131,8 @@
                 style="width: 100%; padding: 12px 16px; display: flex !important; align-items: center !important; justify-content: flex-start !important; gap: 12px; border-radius: 8px; border: none; cursor: pointer; text-align: left; color: var(--text-muted); background: transparent; text-decoration: none; overflow: hidden; box-sizing: border-box;">
                 <mat-icon style="flex-shrink: 0;">star_rate</mat-icon>
                 @if (!sidebarColapsada) { <span
-                    style="font-weight: 600; font-size: 14px; animation: fadeIn 0.2s ease-out;">Pesquisa de Reação</span> }
+                    style="font-weight: 600; font-size: 14px; animation: fadeIn 0.2s ease-out;">Pesquisa de
+                    Reação</span> }
             </a>
 
             <a mat-button routerLink="/admin/chat" routerLinkActive="active-saas-link"
