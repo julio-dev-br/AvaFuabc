@@ -30,6 +30,7 @@ import { MatToolbarModule } from '@angular/material/toolbar';
 import { MatRadioModule } from '@angular/material/radio';
 import { MatDialog, MatDialogModule } from '@angular/material/dialog';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
+import { MatTooltipModule } from '@angular/material/tooltip';
 
 // Componentes de Gráficos (Chart.js)
 import { BaseChartDirective } from 'ng2-charts';
@@ -71,6 +72,7 @@ Chart.register(...registerables);
     ComunicadosComponent,
     ProjetosKanbanComponent,
     ModalMateriaisComponent,
+    MatTooltipModule,
     MatExpansionModule,
     MatProgressBarModule,
     PesquisaReacaoAdminComponent
@@ -94,6 +96,8 @@ export class AdminDashboardComponent implements OnInit {
   private chatApiService = inject(ChatApiService);
   private router = inject(Router);
   public themeService = inject(ThemeService);
+
+  public descricaoExpandida: Record<number, boolean> = {};
 
   constructor() {
     effect(() => {

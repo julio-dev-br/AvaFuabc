@@ -18,6 +18,7 @@ import { MatMenuModule } from '@angular/material/menu';
 import { MatBadgeModule } from '@angular/material/badge';
 import { MatInputModule } from '@angular/material/input';
 import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatTooltipModule } from '@angular/material/tooltip';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { AlertsService } from '../../core/services/alerts.service';
 
@@ -33,6 +34,7 @@ import { AlertsService } from '../../core/services/alerts.service';
     MatIconModule,
     MatToolbarModule,
     MatMenuModule,
+    MatTooltipModule,
     MatBadgeModule,
     MatInputModule,
     MatFormFieldModule,
@@ -49,6 +51,9 @@ export class DashboardComponent implements OnInit {
   private http = inject(HttpClient);
   private activatedRoute = inject(ActivatedRoute);
   private router = inject(Router);
+
+ public descricaoExpandida: Record<number, boolean> = {};
+
   private readonly apiUrl = `${environment.apiUrl}`;
 
   // Arrays estruturais que guardam os dados vindos do banco PostgreSQL
