@@ -169,6 +169,58 @@ export class TreinamentoService {
     });
   }
 
+  async excluirModulo(moduloId: number, user: any) {
+    const idNum = Number(moduloId);
+    const modulo = await this.prisma.modulo.findUnique({
+      where: { id: idNum },
+      select: { id: true, titulo: true, treinamento_id: true },
+    });
+
+    if (!modulo) {
+      throw new NotFoundException('Módulo não localizado.');
+    }
+
+    const curso = await this.validarPermissaoEdicaoCurso(Number(modulo.treinamento_id), user, true);
+
+    if (curso.ativo || curso.status_homologacao === 'PUBLICADO') {
+      throw new BadRequestException('Não é permitido excluir módulos de um treinamento já publicado.');
+    }
+
+    return this.prisma.$transaction(async (tx) => {
+      const aulas = await tx.aula.findMany({
+        where: { modulo_id: idNum },
+        select: { id: true },
+      });
+      const aulaIds = aulas.map((a) => a.id);
+
+      if (aulaIds.length > 0) {
+        await tx.quiz.deleteMany({ where: { aula_id: { in: aulaIds } } });
+        await tx.material.deleteMany({ where: { aula_id: { in: aulaIds } } });
+        await tx.aula.deleteMany({ where: { id: { in: aulaIds } } });
+      }
+
+      await tx.modulo.delete({ where: { id: idNum } });
+
+      const modulosRestantes = await tx.modulo.findMany({
+        where: { treinamento_id: modulo.treinamento_id },
+        orderBy: [{ ordem: 'asc' }, { id: 'asc' }],
+        select: { id: true },
+      });
+
+      for (let i = 0; i < modulosRestantes.length; i++) {
+        await tx.modulo.update({
+          where: { id: modulosRestantes[i].id },
+          data: { ordem: i + 1 },
+        });
+      }
+
+      return {
+        success: true,
+        message: `Módulo "${modulo.titulo}" e seus conteúdos foram excluídos com sucesso.`,
+      };
+    });
+  }
+
   async atualizarAula(id: number, data: { titulo?: string; descricao?: string; videoUrl?: string; ordem?: number }) {
     let urlFinal: string | undefined = undefined;
     if (data.videoUrl !== undefined) {

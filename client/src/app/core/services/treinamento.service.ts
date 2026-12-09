@@ -166,6 +166,13 @@ export class TreinamentoService {
     return this.http.patch<any>(`${this.apiUrl}/admin/modulos/${id}`, payload, { headers: this.obterHeaders() });
   }
 
+  excluirModulo(moduloId: number): Observable<any> {
+    return this.http.delete<any>(`${this.apiUrl}/admin/modulos/${moduloId}`, {
+      headers: this.obterHeaders(),
+    });
+  }
+
+
   atualizarAula(id: number, payload: any): Observable<any> {
     return this.http.patch<any>(`${this.apiUrl}/admin/aulas/${id}`, payload, { headers: this.obterHeaders() });
   }

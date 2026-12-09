@@ -34,7 +34,10 @@ export const routes: Routes = [
       { path: 'admin', redirectTo: 'admin/dashboard', pathMatch: 'full' },
       { path: 'admin/dashboard', component: AdminDashboardComponent, data: { breadcrumb: 'Dashboard', scope: 'admin', aba: 'dashboard' } },
       { path: 'admin/cadastro', component: AdminDashboardComponent, data: { breadcrumb: 'Fábrica de Conteúdos', scope: 'admin', aba: 'cadastro' } },
-      
+
+      { path: 'admin/trilhas', component: AdminDashboardComponent, data: { breadcrumb: 'Gestão de Trilhas', scope: 'admin', aba: 'trilhas' } },
+
+
       { path: 'admin/comunicados', component: AdminDashboardComponent, data: { breadcrumb: 'Gestão de Comunicados', scope: 'admin', aba: 'comunicados' } },
       { path: 'admin/pesquisa-reacao', component: AdminDashboardComponent, data: { breadcrumb: 'Pesquisa de Reação', scope: 'admin', aba: 'pesquisa-reacao' } },
 

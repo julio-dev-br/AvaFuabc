@@ -12,21 +12,23 @@ import { KanbanModule } from './kanban/kanban.module';
 import { NotificacoesService } from './motificacoes/motificacoes.service';
 import { NotificacoesController } from './motificacoes/notificacoes.controller';
 import { MateriaisModule } from './materiais/materiais.module';
-import { GeminiModule } from './gemini/gemini.module'; 
+import { GeminiModule } from './gemini/gemini.module';
 import { ChatModule } from './chat/chat.module';
 import { ProtheusMockController } from './integracao/protheus/protheus.controller';
 import { ProtheusModule } from './integracao/protheus/protheus.module';
 import { PesquisaReacaoModule } from './pesquisa-reacao/pesquisa-reacao.module';
+import { TrilhaModule } from './trilha/trilha.module';
 
 @Module({
   imports: [
     ConfigModule.forRoot({
-      isGlobal: true, 
+      isGlobal: true,
     }),
     AuthModule,
     MatriculaModule,
-    TreinamentoModule, 
+    TreinamentoModule,
     PesquisaReacaoModule,
+    TrilhaModule,
     QuizzesModule,
     CertificadosModule,
     ForumModule,
@@ -34,11 +36,9 @@ import { PesquisaReacaoModule } from './pesquisa-reacao/pesquisa-reacao.module';
     MateriaisModule,
     GeminiModule,
     ChatModule,
-    ProtheusModule,   
+    ProtheusModule,
   ],
-  
   controllers: [UserController, NotificacoesController, ProtheusMockController],
   providers: [PrismaService, NotificacoesService],
 })
-
 export class AppModule {}

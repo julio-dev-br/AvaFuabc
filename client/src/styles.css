@@ -895,5 +895,21 @@ body.dark-theme .mat-mdc-tooltip .mdc-tooltip__surface::-webkit-scrollbar-thumb 
     box-sizing: border-box !important;
   }
 
+}
 
+/* ==========================================================================
+   ESTILIZAÇÃO GLOBAL DO MAT-SLIDE-TOGGLE (LIGHT & DARK MODE)
+   ========================================================================== */
+.mat-mdc-slide-toggle .mdc-label {
+  color: var(--text-primary) !important;
+  font-weight: 600 !important;
+  font-size: 13px !important;
+}
+
+body.dark-theme .mat-mdc-slide-toggle .mdc-switch:not(.mdc-switch--selected) .mdc-switch__track::before {
+  background-color: #334155 !important;
+}
+
+body.dark-theme .mat-mdc-slide-toggle .mdc-switch:not(.mdc-switch--selected) .mdc-switch__handle::before {
+  background-color: #94a3b8 !important;
 }

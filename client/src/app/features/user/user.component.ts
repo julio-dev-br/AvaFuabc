@@ -17,6 +17,7 @@ import { MatSelectModule } from '@angular/material/select';
 import { MatSlideToggleModule } from '@angular/material/slide-toggle';
 import { MatToolbarModule } from '@angular/material/toolbar';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
+import { TreinamentoService } from '../../core/services/treinamento.service';
 
 @Component({
   selector: 'app-user',
@@ -42,6 +43,10 @@ export class ControleUsuariosComponent implements OnInit {
   private userService = inject(UserService);
   private alerts = inject(AlertsService);
   private http = inject(HttpClient);
+  private treinamentoService = inject(TreinamentoService);
+
+  listaEmpresas: any[] = [];
+  listaCargos: any[] = [];
 
   userDataSource = new MatTableDataSource<any>([]);
   exibirFormularioCadastro = false;
@@ -67,16 +72,44 @@ export class ControleUsuariosComponent implements OnInit {
   colunasTabela: string[] = ['nome', 'email', 'lotacao', 'cargo', 'role', 'status'];
 
   novoUsuario = {
+    vincularProtheus: true,
     name: '',
     email: '',
     cpf: '',
     role: 'user',
-    password: ''
+    password: '',
+    empresa_id: null as string | null,
+    empresa_nome: '',
+    cargo_id: null as string | null,
+    cargo_nome: '',
   };
+
 
   ngOnInit(): void {
     this.carregarSessaoLogada();
     this.carregarColaboradores();
+    this.carregarListasAuxiliares();
+  }
+
+  aoSelecionarEmpresaLocal(empresaId: string | null): void {
+    this.novoUsuario.empresa_id = empresaId;
+    const emp = this.listaEmpresas.find((e) => String(e.id) === String(empresaId));
+    this.novoUsuario.empresa_nome = emp ? emp.nome : '';
+  }
+
+  aoSelecionarCargoLocal(cargoId: string | null): void {
+    this.novoUsuario.cargo_id = cargoId;
+    const cargo = this.listaCargos.find((c) => String(c.id) === String(cargoId));
+    this.novoUsuario.cargo_nome = cargo ? cargo.nome : '';
+  }
+
+  private carregarListasAuxiliares(): void {
+    this.treinamentoService.obterEmpresasERP().subscribe({
+      next: (emps) => (this.listaEmpresas = emps || []),
+    });
+    this.treinamentoService.obterCargosERP().subscribe({
+      next: (cargos) => (this.listaCargos = cargos || []),
+    });
   }
 
   private carregarSessaoLogada(): void {
@@ -140,6 +173,8 @@ export class ControleUsuariosComponent implements OnInit {
   }
 
   consultarCpfProtheus(): void {
+    if (!this.novoUsuario.vincularProtheus) return;
+
     const cpfLimpo = this.novoUsuario.cpf.replace(/\D/g, '');
     if (cpfLimpo.length !== 11 || this.isBuscandoCpf || cpfLimpo === this.cpfJaConsultado) {
       return;
@@ -162,13 +197,21 @@ export class ControleUsuariosComponent implements OnInit {
         this.isBuscandoCpf = false;
         const msg = err.error?.message || 'CPF não localizado na base ativa do Protheus.';
         this.alerts.erro(msg);
-      }
+      },
     });
+  }
+  get formularioValido(): boolean {
+    const cpfLimpo = (this.novoUsuario.cpf || '').replace(/\D/g, '');
+    return Boolean(
+      this.novoUsuario.name?.trim() &&
+      this.novoUsuario.email?.trim() &&
+      cpfLimpo.length === 11
+    );
   }
 
   salvarUsuario(): void {
-    if (!this.novoUsuario.name || !this.novoUsuario.email || !this.novoUsuario.cpf) {
-      this.alerts.erro('Por favor, preencha todos os campos obrigatórios, incluindo o CPF.');
+    if (!this.formularioValido) {
+      this.alerts.erro('Por favor, informe o CPF completo (11 dígitos), nome e e-mail do colaborador.');
       return;
     }
 
@@ -176,7 +219,10 @@ export class ControleUsuariosComponent implements OnInit {
 
     this.userService.cadastrarNovoColaborador(this.novoUsuario).subscribe({
       next: () => {
-        this.alerts.sucesso('Colaborador validado no Protheus e cadastrado com sucesso! 🏆');
+        const msgSucesso = this.novoUsuario.vincularProtheus
+          ? 'Colaborador validado no Protheus e cadastrado com sucesso! 🏆'
+          : 'Colaborador externo/local cadastrado com sucesso sem vínculo Protheus! 🏆';
+        this.alerts.sucesso(msgSucesso);
         this.carregarColaboradores();
         this.resetarFormulario();
         this.isSalvando = false;
@@ -186,8 +232,26 @@ export class ControleUsuariosComponent implements OnInit {
         const msgErro = err.error?.message || 'Falha ao processar o cadastro do usuário.';
         this.alerts.erro(msgErro);
         this.isSalvando = false;
-      }
+      },
     });
+  }
+
+  resetarFormulario(): void {
+    this.novoUsuario = {
+      vincularProtheus: true,
+      name: '',
+      email: '',
+      cpf: '',
+      role: 'user',
+      password: '',
+      empresa_id: null as string | null,
+      empresa_nome: '',
+      cargo_id: null as string | null,
+      cargo_nome: '',
+    };
+    this.dadosProtheus = null;
+    this.cpfJaConsultado = '';
+    this.exibirFormularioCadastro = false;
   }
 
   alterarPerfil(usuario: any, novoPerfil: string): void {
@@ -222,16 +286,5 @@ export class ControleUsuariosComponent implements OnInit {
     });
   }
 
-  resetarFormulario(): void {
-    this.novoUsuario = {
-      name: '',
-      email: '',
-      cpf: '',
-      role: 'user',
-      password: ''
-    };
-    this.dadosProtheus = null;
-    this.cpfJaConsultado = '';
-    this.exibirFormularioCadastro = false;
-  }
+
 }

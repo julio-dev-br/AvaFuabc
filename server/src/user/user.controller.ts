@@ -15,10 +15,15 @@ import * as bcrypt from 'bcrypt';
 interface CriarUsuarioInput {
   name: string;
   email: string;
-  cpf: string;
+  cpf?: string;
   role: Role;
   password?: string;
+  vincularProtheus?: boolean;
+  empresa_nome?: string;
+  cargo_nome?: string;
+  centro_custo_descricao?: string;
 }
+
 
 @Controller('user')
 @UseGuards(AuthGuard, RolesGuard)
@@ -59,23 +64,25 @@ export class UserController {
   @Post()
   @Roles(Role.MASTER, Role.ADMIN)
   async create(@Body() body: CriarUsuarioInput, @CurrentUser() userLogado: any) {
+    const validarNoProtheus = body.vincularProtheus !== false;
+
     if (!body.name || body.name.trim() === '') {
       throw new BadRequestException('O nome do colaborador é obrigatório.');
     }
     if (!body.email || !body.email.includes('@')) {
       throw new BadRequestException('O e-mail informado é inválido.');
     }
-    if (!body.cpf || body.cpf.trim() === '') {
-      throw new BadRequestException('O CPF do colaborador é obrigatório para validação no Protheus.');
-    }
 
     if (body.role === Role.MASTER && userLogado?.role !== Role.MASTER) {
       throw new BadRequestException('Apenas um usuário Master pode criar outro perfil Master.');
     }
 
-    const cpfLimpo = body.cpf.replace(/\D/g, '');
-    if (cpfLimpo.length !== 11) {
-      throw new BadRequestException('O CPF informado deve conter 11 dígitos.');
+    const cpfLimpo = body.cpf ? body.cpf.replace(/\D/g, '') : '';
+    if (validarNoProtheus && cpfLimpo.length !== 11) {
+      throw new BadRequestException('O CPF de 11 dígitos é obrigatório para validação no Protheus.');
+    }
+    if (!validarNoProtheus && cpfLimpo.length > 0 && cpfLimpo.length !== 11) {
+      throw new BadRequestException('Se informado, o CPF deve conter 11 dígitos.');
     }
 
     const emailExiste = await this.prisma.user.findUnique({
@@ -86,15 +93,20 @@ export class UserController {
       throw new BadRequestException('Este e-mail já está cadastrado no sistema.');
     }
 
-    const cpfExiste = await this.prisma.user.findUnique({
-      where: { cpf: cpfLimpo },
-    });
+    if (cpfLimpo.length === 11) {
+      const cpfExiste = await this.prisma.user.findUnique({
+        where: { cpf: cpfLimpo },
+      });
 
-    if (cpfExiste) {
-      throw new BadRequestException('Este CPF já possui uma conta cadastrada no sistema.');
+      if (cpfExiste) {
+        throw new BadRequestException('Este CPF já possui uma conta cadastrada no sistema.');
+      }
     }
 
-    const funcionarioErp = await this.protheusService.buscarColaboradorPorCpf(cpfLimpo);
+    let funcionarioErp: any = null;
+    if (validarNoProtheus) {
+      funcionarioErp = await this.protheusService.buscarColaboradorPorCpf(cpfLimpo);
+    }
 
     const toBigIntSafe = (valor?: string | null): bigint | null => {
       if (!valor) return null;
@@ -102,9 +114,9 @@ export class UserController {
       return apenasNumeros ? BigInt(apenasNumeros) : null;
     };
 
-    const empresaId = toBigIntSafe(funcionarioErp.empresa_id);
-    const deptoId = toBigIntSafe(funcionarioErp.departamento_id);
-    const cargoId = toBigIntSafe(funcionarioErp.cargo_id);
+    const empresaId = funcionarioErp ? toBigIntSafe(funcionarioErp.empresa_id) : null;
+    const deptoId = funcionarioErp ? toBigIntSafe(funcionarioErp.departamento_id) : null;
+    const cargoId = funcionarioErp ? toBigIntSafe(funcionarioErp.cargo_id) : null;
 
     const senhaPadrao = body.password?.trim() || 'Fuabc@2026';
     const salt = await bcrypt.genSalt(10);
@@ -113,21 +125,21 @@ export class UserController {
     const novoUsuario = await this.prisma.user.create({
       data: {
         email: body.email.trim().toLowerCase(),
-        name: body.name.trim() || funcionarioErp.nome,
-        cpf: cpfLimpo,
-        matricula: funcionarioErp.matricula || null,
+        name: body.name.trim() || funcionarioErp?.nome,
+        cpf: cpfLimpo.length === 11 ? cpfLimpo : null,
+        matricula: funcionarioErp?.matricula || null,
         password: passwordHash,
         role: body.role || Role.USER,
         ativo: true,
         empresa_id: empresaId,
         unidade_id: empresaId,
-        empresa_nome: funcionarioErp.empresa_nome || null,
+        empresa_nome: funcionarioErp?.empresa_nome || body.empresa_nome?.trim() || 'Acesso Externo / Local',
         departamento_id: deptoId,
-        centro_custo: funcionarioErp.departamento_id || null,
-        centro_custo_descricao: funcionarioErp.departamento_nome || null,
+        centro_custo: funcionarioErp?.departamento_id || null,
+        centro_custo_descricao: funcionarioErp?.departamento_nome || body.centro_custo_descricao?.trim() || 'Sem vínculo Protheus',
         cargo_id: cargoId,
-        cargo_nome: funcionarioErp.cargo_nome || null,
-        sincronizado_em: new Date(),
+        cargo_nome: funcionarioErp?.cargo_nome || body.cargo_nome?.trim() || 'Colaborador Externo',
+        sincronizado_em: validarNoProtheus ? new Date() : null,
       },
       select: {
         id: true,
@@ -138,11 +150,15 @@ export class UserController {
         empresa_nome: true,
         cargo_nome: true,
         centro_custo_descricao: true,
-      }
+      },
     });
 
     return novoUsuario;
   }
+
+
+
+
   @Patch(':id/status')
   @Roles(Role.MASTER, Role.ADMIN)
   async mudarStatus(@Param('id') id: string, @CurrentUser() userLogado: any) {

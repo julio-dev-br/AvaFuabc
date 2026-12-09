@@ -9,14 +9,17 @@ import { ProtheusModule } from '../integracao/protheus/protheus.module';
 
 @Module({
   imports: [
-    ProtheusModule, // Libera o ProtheusService para ser injetado no AuthService
+    ProtheusModule,
     JwtModule.registerAsync({
       global: true,
       imports: [ConfigModule],
       useFactory: async (configService: ConfigService) => ({
         secret: configService.get<string>('JWT_SECRET'),
-        signOptions: { expiresIn: '1d' },
+        signOptions: {
+          expiresIn: (configService.get<string>('JWT_EXPIRES_IN') || '12h') as any,
+        },
       }),
+
       inject: [ConfigService],
     }),
   ],

@@ -168,5 +168,13 @@ export class TreinamentoController {
     return this.treinamentosService.excluirRascunho(Number(id), user);
   }
 
+  @Delete('admin/modulos/:id')
+  @UseGuards(RolesGuard)
+  @Roles(Role.MASTER, Role.CURADOR, Role.CONTEUDISTA, Role.ADMIN)
+  async excluirModulo(@Param('id') id: string, @CurrentUser() user: any) {
+    return this.treinamentosService.excluirModulo(Number(id), user);
+  }
+
+
 
 }

@@ -114,6 +114,10 @@
   </div>
   }
 
+  @if (abaAtiva === 'trilhas') {
+  <app-trilhas-admin></app-trilhas-admin>
+  }
+
   @if (abaAtiva === 'cadastro') {
   <div style="display: flex; flex-direction: column; gap: 24px; width: 100%;">
     <div
@@ -575,38 +579,58 @@
           <h3 style="color: var(--text-brand); font-weight: 700; margin: 0 0 4px 0; font-size: 16px;">
             {{ idCursoCriado ? 'Editar Dados Básicos do Treinamento' : 'Dados Básicos do Treinamento' }}
           </h3>
-          <p style="margin: 0; color: #64748b; font-size: 13px;">Insira ou atualize as informações de cabeçalho
+          <p style="margin: 0; color: var(--text-muted); font-size: 13px;">Insira ou atualize as informações de
+            cabeçalho
             corporativo regulamentar.</p>
         </div>
+
         <mat-form-field appearance="outline" style="width: 100%;" class="compact-form">
           <mat-label>Título do Curso</mat-label>
           <input matInput [(ngModel)]="curso.titulo" placeholder="Ex: NR-32 Segurança em Estabelecimentos de Saúde">
         </mat-form-field>
+
         <mat-form-field appearance="outline" style="width: 100%;" class="compact-form">
           <mat-label>Descrição do Curso</mat-label>
           <textarea matInput rows="3" [(ngModel)]="curso.descricao"
             placeholder="Explique resumidamente o objetivo regulatório deste curso..."></textarea>
         </mat-form-field>
+
         <div
-          style="display: flex; gap: 24px; flex-wrap: wrap; align-items: center; background: var(--bg-subtle); padding: 14px 16px; border-radius: 8px; border: 1px solid var(--border-color);">
-          <mat-form-field appearance="outline" style="width: 160px; margin-bottom: 0;" class="compact-form">
+          style="display: flex; gap: 16px; flex-wrap: wrap; align-items: center; background: var(--bg-subtle); padding: 14px 16px; border-radius: 8px; border: 1px solid var(--border-color);">
+          <mat-form-field appearance="outline" style="width: 155px; margin-bottom: 0;" class="compact-form">
             <mat-label>Carga Horária (h)</mat-label>
-            <input matInput type="number" [(ngModel)]="curso.cargaHoraria">
+            <input matInput type="number" min="0.25" step="0.25" [(ngModel)]="curso.cargaHoraria">
           </mat-form-field>
+
+          <div style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap;">
+            <span style="font-size: 12px; font-weight: 700; color: var(--text-muted);">Atalhos:</span>
+            @for (op of opcoesCargaHoraria; track op.val) {
+            <button type="button" (click)="curso.cargaHoraria = op.val"
+              [style.background-color]="curso.cargaHoraria === op.val ? 'var(--brand-primary)' : 'var(--bg-card)'"
+              [style.color]="curso.cargaHoraria === op.val ? '#ffffff' : 'var(--text-primary)'"
+              style="border: 1px solid var(--border-color); border-radius: 6px; padding: 5px 10px; font-size: 12px; font-weight: 600; cursor: pointer;">
+              {{ op.label }}
+            </button>
+            }
+          </div>
+
           <mat-checkbox [(ngModel)]="curso.obrigatorio" color="primary"
             style="font-weight: 600; color: var(--text-primary);">
             Treinamento Obrigatório (Ativa auditoria compulsória de conformidade)
           </mat-checkbox>
         </div>
+
         <div style="text-align: right; margin-top: 12px; border-top: 1px solid var(--border-color); padding-top: 16px;">
           <button mat-flat-button
             style="background-color: var(--text-brand) !important; color: white; height: 40px; font-weight: 600; padding: 0 20px; border-radius: 6px;"
-            [disabled]="!curso.titulo.trim()" (click)="salvarCursoBase()">
+            [disabled]="!curso.titulo.trim() || !curso.cargaHoraria || curso.cargaHoraria <= 0"
+            (click)="salvarCursoBase()">
             {{ idCursoCriado ? 'Atualizar e Ir para Módulos' : 'Salvar e Configurar Módulos' }}
           </button>
         </div>
       </div>
       }
+
 
 
       @if (passoAtual === 2) {
@@ -623,12 +647,19 @@
           style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 12px; background: var(--bg-subtle); border-radius: 8px; border: 1px solid var(--border-color);">
           <span style="font-size: 12px; font-weight: 700; color: var(--text-muted);">Módulos:</span>
           @for (mod of modulosDoCursoEdicao; track mod.id) {
-          <button type="button" (click)="selecionarModuloParaEditar(mod)"
-            [style.background-color]="idModuloCriado === mod.id && editandoModuloExistente ? 'var(--brand-primary)' : 'var(--bg-card)'"
-            [style.color]="idModuloCriado === mod.id && editandoModuloExistente ? '#ffffff' : 'var(--text-primary)'"
-            style="border: 1px solid var(--border-color); border-radius: 6px; padding: 6px 12px; font-size: 12px; font-weight: 600; cursor: pointer;">
-            {{ mod.ordem }}. {{ mod.titulo }}
-          </button>
+          <div
+            style="display: inline-flex; align-items: center; border-radius: 6px; overflow: hidden; border: 1px solid var(--border-color);">
+            <button type="button" (click)="selecionarModuloParaEditar(mod)"
+              [style.background-color]="idModuloCriado === mod.id && editandoModuloExistente ? 'var(--brand-primary)' : 'var(--bg-card)'"
+              [style.color]="idModuloCriado === mod.id && editandoModuloExistente ? '#ffffff' : 'var(--text-primary)'"
+              style="border: none; padding: 6px 10px 6px 12px; font-size: 12px; font-weight: 600; cursor: pointer;">
+              {{ mod.ordem }}. {{ mod.titulo }}
+            </button>
+            <button type="button" (click)="confirmarExclusaoModulo(mod, $event)" title="Excluir módulo e suas aulas"
+              style="border: none; border-left: 1px solid var(--border-color); background: rgba(239, 68, 68, 0.12); color: #ef4444; padding: 6px 8px; cursor: pointer; display: inline-flex; align-items: center; justify-content: center;">
+              <mat-icon style="font-size: 15px; width: 15px; height: 15px; line-height: 15px;">delete_outline</mat-icon>
+            </button>
+          </div>
           }
           <button type="button" (click)="prepararNovoModuloNoCurso()"
             style="border: 1px dashed var(--text-brand); color: var(--text-brand); background: transparent; border-radius: 6px; padding: 6px 12px; font-size: 12px; font-weight: 700; cursor: pointer;">

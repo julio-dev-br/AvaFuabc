@@ -33,39 +33,49 @@
 <mat-card
   style="margin-bottom: 32px; border-radius: 16px; border: 1px solid var(--border-color); box-shadow: var(--card-shadow) !important; overflow: hidden; background: var(--bg-card); animation: fadeIn 0.3s ease;">
   <div
-    style="background-color: var(--bg-subtle); padding: 20px 24px; border-bottom: 1px solid var(--border-color); display: flex; justify-content: space-between; align-items: center;">
-    <h3 style="margin: 0; font-size: 15px; font-weight: 700; color: var(--text-brand);">Matricular e Registrar Novo
-      Funcionário (Integração TOTVS Protheus)
+    style="background-color: var(--bg-subtle); padding: 18px 24px; border-bottom: 1px solid var(--border-color); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;">
+    <h3 style="margin: 0; font-size: 15px; font-weight: 700; color: var(--text-brand);">
+      {{ novoUsuario.vincularProtheus ? 'Matricular e Registrar Funcionário (Integração TOTVS Protheus)' : 'Registrar
+      Colaborador Externo / Local (Sem Vínculo TOTVS)' }}
     </h3>
+
+    <mat-slide-toggle [(ngModel)]="novoUsuario.vincularProtheus" color="primary"
+      (change)="dadosProtheus = null; cpfJaConsultado = ''"
+      style="font-size: 13px; font-weight: 600; color: var(--text-primary);">
+      Validar no TOTVS Protheus
+    </mat-slide-toggle>
   </div>
 
   <mat-progress-bar *ngIf="isBuscandoCpf" mode="indeterminate" style="height: 3px;"></mat-progress-bar>
 
   <mat-card-content style="padding: 24px !important; box-sizing: border-box;">
-    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 20px; width: 100%;">
+    <!-- LINHA 1: Dados Principais (Sempre visíveis e obrigatórios) -->
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 20px; width: 100%;">
 
       <mat-form-field appearance="outline" class="compact-form">
-        <mat-label>CPF do Colaborador</mat-label>
+        <mat-label>CPF do Colaborador *</mat-label>
         <input matInput [(ngModel)]="novoUsuario.cpf" (input)="aplicarMascaraCpf($event)"
           (blur)="consultarCpfProtheus()" (keyup.enter)="consultarCpfProtheus()"
           [disabled]="isBuscandoCpf || isSalvando" placeholder="000.000.000-00" maxlength="14">
         <mat-icon matPrefix style="color: var(--text-muted); margin-right: 8px;">badge</mat-icon>
+        @if (novoUsuario.vincularProtheus) {
         <button mat-icon-button matSuffix type="button" (mousedown)="$event.preventDefault()"
           (click)="consultarCpfProtheus()" [disabled]="isBuscandoCpf || !novoUsuario.cpf"
           title="Consultar CPF no Protheus">
           <mat-icon style="color: var(--text-brand);">search</mat-icon>
         </button>
+        }
       </mat-form-field>
 
       <mat-form-field appearance="outline" class="compact-form">
-        <mat-label>Nome Completo</mat-label>
+        <mat-label>Nome Completo *</mat-label>
         <input matInput [(ngModel)]="novoUsuario.name" [disabled]="isSalvando"
-          placeholder="Preenchido pelo Protheus ou manual">
+          [placeholder]="novoUsuario.vincularProtheus ? 'Preenchido pelo Protheus ou manual' : 'Nome completo do colaborador'">
         <mat-icon matPrefix style="color: var(--text-muted); margin-right: 8px;">person</mat-icon>
       </mat-form-field>
 
       <mat-form-field appearance="outline" class="compact-form">
-        <mat-label>E-mail Corporativo</mat-label>
+        <mat-label>E-mail Corporativo / Acesso *</mat-label>
         <input matInput type="email" [(ngModel)]="novoUsuario.email" [disabled]="isSalvando"
           placeholder="Ex: colaborador@fuabc.org.br">
         <mat-icon matPrefix style="color: var(--text-muted); margin-right: 8px;">mail</mat-icon>
@@ -88,8 +98,38 @@
 
     </div>
 
+    <!-- LINHA 2: Lotação Manual (Somente quando integração Protheus estiver desligada) -->
+    @if (!novoUsuario.vincularProtheus) {
+    <div
+      style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 20px; width: 100%; margin-top: 8px;">
+      <mat-form-field appearance="outline" class="compact-form">
+        <mat-label>Empresa / Unidade de Atuação</mat-label>
+        <mat-select [ngModel]="novoUsuario.empresa_id" (selectionChange)="aoSelecionarEmpresaLocal($event.value)"
+          [disabled]="isSalvando">
+          <mat-option [value]="null">Nenhuma / Externo Geral</mat-option>
+          @for (emp of listaEmpresas; track emp.id) {
+          <mat-option [value]="emp.id">{{ emp.nome }}</mat-option>
+          }
+        </mat-select>
+        <mat-icon matPrefix style="color: var(--text-muted); margin-right: 8px;">business</mat-icon>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline" class="compact-form">
+        <mat-label>Função / Cargo</mat-label>
+        <mat-select [ngModel]="novoUsuario.cargo_id" (selectionChange)="aoSelecionarCargoLocal($event.value)"
+          [disabled]="isSalvando">
+          <mat-option [value]="null">Outra / Colaborador Externo</mat-option>
+          @for (cargo of listaCargos; track cargo.id) {
+          <mat-option [value]="cargo.id">{{ cargo.nome }}</mat-option>
+          }
+        </mat-select>
+        <mat-icon matPrefix style="color: var(--text-muted); margin-right: 8px;">work_outline</mat-icon>
+      </mat-form-field>
+    </div>
+    }
+
     <!-- Card de Retorno do TOTVS Protheus -->
-    @if (dadosProtheus) {
+    @if (dadosProtheus && novoUsuario.vincularProtheus) {
     <div
       style="margin-top: 16px; background: var(--bg-active-link); border: 1px solid var(--border-color); border-left: 4px solid var(--text-brand); border-radius: 10px; padding: 14px 18px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; animation: fadeIn 0.3s ease;">
       <div style="display: flex; flex-direction: column; gap: 4px;">
@@ -114,20 +154,24 @@
         (click)="resetarFormulario()">Cancelar</button>
 
       <button mat-raised-button
-        [style.background]="!novoUsuario.name || !novoUsuario.email || !novoUsuario.cpf || isSalvando ? 'var(--bg-subtle)' : 'var(--brand-primary)'"
-        [style.color]="!novoUsuario.name || !novoUsuario.email || !novoUsuario.cpf || isSalvando ? 'var(--text-muted)' : '#ffffff'"
-        [style.border]="!novoUsuario.name || !novoUsuario.email || !novoUsuario.cpf || isSalvando ? '1px solid var(--border-color)' : 'none'"
+        [style.background]="!formularioValido || isSalvando ? 'var(--bg-subtle)' : 'var(--brand-primary)'"
+        [style.color]="!formularioValido || isSalvando ? 'var(--text-muted)' : '#ffffff'"
+        [style.border]="!formularioValido || isSalvando ? '1px solid var(--border-color)' : 'none'"
         style="padding: 0 24px; height: 40px; font-weight: 700; border-radius: 8px; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 8px; transition: all 0.3s ease; box-shadow: var(--card-shadow);"
-        [disabled]="!novoUsuario.name || !novoUsuario.email || !novoUsuario.cpf || isSalvando"
+        [disabled]="!formularioValido || isSalvando"
         (click)="salvarUsuario()">
         <mat-icon *ngIf="!isSalvando"
           style="font-size: 18px; width: 18px; height: 18px; display: inline-flex; align-items: center; justify-content: center;">check_circle</mat-icon>
-        {{ isSalvando ? 'Validando no ERP...' : 'Confirmar e Admitir' }}
+        {{ isSalvando ? 'Salvando...' : (novoUsuario.vincularProtheus ? 'Confirmar e Admitir' : 'Cadastrar Colaborador Local') }}
       </button>
+
     </div>
   </mat-card-content>
+
+
 </mat-card>
 }
+
 
 <mat-card
   style="border-radius: 16px; box-shadow: var(--card-shadow) !important; border: 1px solid var(--border-color); overflow: hidden; background: var(--bg-card);">
@@ -145,7 +189,7 @@
     </mat-form-field>
   </div>
 
-<!-- PARTE 2 -->
+  <!-- PARTE 2 -->
   <mat-card-content style="padding: 0 !important; box-sizing: border-box; width: 100%;">
     @if (isLoading) {
     <div

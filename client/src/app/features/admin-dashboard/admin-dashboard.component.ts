@@ -12,6 +12,8 @@ import { ProjetosKanbanComponent } from './components/projetos-kanban/projetos-k
 import { ThemeService } from '../../core/services/theme.service';
 import { ConfirmDialogComponent } from '../../core/components/confirm-dialog.component';
 import { PesquisaReacaoAdminComponent } from './pesquisa-reacao-admin/pesquisa-reacao-admin.component';
+import { TrilhasAdminComponent } from './components/trilhas-admin/trilhas-admin.component';
+
 
 
 // Angular Material Modules
@@ -72,6 +74,7 @@ Chart.register(...registerables);
     ComunicadosComponent,
     ProjetosKanbanComponent,
     ModalMateriaisComponent,
+    TrilhasAdminComponent,
     MatTooltipModule,
     MatExpansionModule,
     MatProgressBarModule,
@@ -657,6 +660,50 @@ export class AdminDashboardComponent implements OnInit {
     this.prepararNovaAulaNoModulo();
   }
 
+  confirmarExclusaoModulo(mod: any, event?: Event): void {
+    if (event) event.stopPropagation();
+    if (!mod?.id) return;
+
+    const qtdAulas = Array.isArray(mod.aulas) ? mod.aulas.length : 0;
+    const avisoAulas =
+      qtdAulas > 0
+        ? ` Este módulo possui ${qtdAulas} aula(s) vinculada(s) que também serão removidas junto com seus materiais e avaliações.`
+        : '';
+
+    const dialogRef = this.dialog.open(ConfirmDialogComponent, {
+      width: '430px',
+      data: {
+        titulo: 'Excluir Módulo do Treinamento',
+        mensagem: `Deseja realmente excluir o módulo "${mod.titulo}"?${avisoAulas} Esta ação não pode ser desfeita.`,
+      },
+    });
+
+    dialogRef.afterClosed().subscribe((confirmado: boolean) => {
+      if (!confirmado) return;
+
+      this.treinamentoService.excluirModulo(Number(mod.id)).subscribe({
+        next: (res) => {
+          this.modulosDoCursoEdicao = this.modulosDoCursoEdicao
+            .filter((m) => Number(m.id) !== Number(mod.id))
+            .map((m, idx) => ({ ...m, ordem: idx + 1 }));
+
+          if (this.modulosDoCursoEdicao.length > 0) {
+            this.selecionarModuloParaEditar(this.modulosDoCursoEdicao[0]);
+          } else {
+            this.prepararNovoModuloNoCurso();
+          }
+
+          this.alerts.sucesso(res?.message || `Módulo "${mod.titulo}" excluído com sucesso!`);
+        },
+        error: (err: HttpErrorResponse) => {
+          this.tratarErro(err);
+          this.alerts.erro(err.error?.message || 'Não foi possível excluir este módulo.');
+        },
+      });
+    });
+  }
+
+
   selecionarAulaParaEditar(aulaItem: any): void {
     this.idAulaCriada = Number(aulaItem.id);
     this.editandoAulaExistente = true;
@@ -720,6 +767,23 @@ export class AdminDashboardComponent implements OnInit {
     });
   }
 
+  public readonly opcoesCargaHoraria = [
+    { label: '15 min', val: 0.25 },
+    { label: '30 min', val: 0.5 },
+    { label: '45 min', val: 0.75 },
+    { label: '1h', val: 1 },
+    { label: '2h', val: 2 },
+    { label: '4h', val: 4 },
+  ];
+
+  formatarCargaHoraria(horas: number | null | undefined): string {
+    const val = Number(horas || 0);
+    if (val <= 0) return '0h';
+    if (val < 1) return `${Math.round(val * 60)} min`;
+    const h = Math.floor(val);
+    const min = Math.round((val - h) * 60);
+    return min > 0 ? `${h}h ${min}min` : `${h}h`;
+  }
 
   editarQuestaoExistente(index: number): void {
     const q = this.perguntasQuiz[index];
