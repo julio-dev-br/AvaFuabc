@@ -17,253 +17,391 @@
 </div>
 }
 @if (!isLoading) {
-<div *ngIf="abaAtiva === 'cursos'" style="animation: fadeIn 0.3s ease;">
-  <div style="margin-bottom: 24px; padding: 0 4px;">
-    <h2 style="margin: 0; font-size: 20px; font-weight: 700; color: var(--text-brand); letter-spacing: -0.5px;">Meus
-      Treinamentos
-      Disponíveis</h2>
-    <p style="margin: 4px 0 0 0; color: #64748b; font-size: 14px; line-height: 1.4;">Cursos liberados de acordo com sua
-      empresa, unidade hospitalar ou cargo.</p>
-  </div>
-  @if (!isLoading && treinamentos.length > 0) {
-  <div style="margin: 0 0 24px 0; width: 100%; max-width: 460px; padding: 0 4px;">
-    <mat-form-field appearance="outline" style="width: 100%;" class="compact-form">
-      <mat-label>Pesquisar treinamento pelo título...</mat-label>
-      <input matInput [(ngModel)]="filtroTexto" (input)="paginaAtual = 1"
-        placeholder="Ex: Integração, NR-10, Prevenção...">
-      <mat-icon matPrefix style="color: #64748b; margin-right: 8px;">search</mat-icon>
-    </mat-form-field>
-  </div>
-  }
+<div *ngIf="abaAtiva === 'cursos'"
+  style="animation: fadeIn 0.3s ease; display: flex; flex-direction: column; gap: 28px;">
 
-  @if (!isLoading && treinamentos.length > 0) {
-  <!-- Barra de Controle Cards / Lista do Aluno -->
-  <div
-    style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; margin-bottom: 18px; padding: 10px 16px; background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 10px;">
-    <span style="font-size: 13px; font-weight: 600; color: var(--text-secondary);">
-      Meus Treinamentos (<strong style="color: var(--text-brand);">{{ treinamentos.length }}</strong>)
-    </span>
+  <!-- SEÇÃO 1: MINHAS TRILHAS DE APRENDIZAGEM -->
+  @if (!isLoading && minhasTrilhas.length > 0) {
+  <section style="display: flex; flex-direction: column; gap: 16px;">
     <div
-      style="display: inline-flex; align-items: center; background: var(--bg-subtle); padding: 4px; border-radius: 8px; border: 1px solid var(--border-color); gap: 4px;">
-      <button type="button" (click)="alterarModoVisualizacaoAluno('cards')"
-        [style.background-color]="modoVisualizacaoAluno === 'cards' ? 'var(--brand-primary)' : 'transparent'"
-        [style.color]="modoVisualizacaoAluno === 'cards' ? '#ffffff' : 'var(--text-muted)'"
-        style="border: none; border-radius: 6px; padding: 6px 12px; font-size: 12px; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 6px;">
-        <mat-icon style="font-size: 18px; width: 18px; height: 18px;">grid_view</mat-icon> Cards
-      </button>
-      <button type="button" (click)="alterarModoVisualizacaoAluno('lista')"
-        [style.background-color]="modoVisualizacaoAluno === 'lista' ? 'var(--brand-primary)' : 'transparent'"
-        [style.color]="modoVisualizacaoAluno === 'lista' ? '#ffffff' : 'var(--text-muted)'"
-        style="border: none; border-radius: 6px; padding: 6px 12px; font-size: 12px; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 6px;">
-        <mat-icon style="font-size: 18px; width: 18px; height: 18px;">view_list</mat-icon> Lista
-      </button>
+      style="display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 10px; padding: 0 2px;">
+      <div>
+        <h2
+          style="margin: 0; font-size: 19px; font-weight: 700; color: var(--text-brand); letter-spacing: -0.4px; display: flex; align-items: center; gap: 8px;">
+          <mat-icon style="color: var(--text-brand);">route</mat-icon>
+          Minhas Trilhas de Aprendizagem
+          <span
+            style="font-size: 12px; font-weight: 700; padding: 2px 9px; border-radius: 999px; background: var(--bg-active-link); color: var(--text-brand); border: 1px solid var(--border-color);">
+            {{ minhasTrilhas.length }}
+          </span>
+        </h2>
+        <p style="margin: 4px 0 0 0; color: var(--text-muted); font-size: 13px;">
+          Jornadas sequenciais de capacitação direcionadas ao seu perfil profissional.
+        </p>
+      </div>
     </div>
-  </div>
 
-  <!-- MODO 1: GRADE DE CARDS -->
-  @if (modoVisualizacaoAluno === 'cards') {
-  <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 24px; padding: 4px;">
-    @for (curso of treinamentosExibidos; track curso.id) {
-    <mat-card
-      style="border-radius: 8px; border: 1px solid var(--border-color); box-shadow: var(--card-shadow) !important; display: flex; flex-direction: column; justify-content: space-between; background: var(--bg-card);">
-
-      <mat-card-header style="padding: 16px 16px 0 16px; display: flex; align-items: flex-start;">
-        <div class="course-icon-area"
-          style="background-color: var(--bg-active-link); border: 1px solid var(--border-color); padding: 8px; border-radius: 6px; color: var(--text-brand); margin-right: 12px; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
-          <mat-icon class="course-icon">school</mat-icon>
-        </div>
-        <div style="flex: 1; min-width: 0;">
-          <mat-card-title
-            style="color: var(--text-brand); font-size: 15px !important; font-weight: 700; line-height: 1.3; margin: 0; word-break: break-word;">
-            {{ curso.titulo }}
-          </mat-card-title>
-          <mat-card-subtitle style="font-size: 12px; color: var(--text-muted); margin-top: 4px; display: block;">
-            Carga Horária: {{ curso.carga_horaria }}h
-          </mat-card-subtitle>
-        </div>
-      </mat-card-header>
-
-      <mat-card-content
-        style="padding: 16px !important; color: var(--text-secondary); font-size: 13px; flex: 1; display: flex; flex-direction: column; justify-content: space-between; line-height: 1.5; margin-top: 8px;">
-        <div style="margin: 0 0 16px 0;">
-          <p [class.descricao-truncada-3]="!descricaoExpandida[curso.id]"
-            [matTooltip]="(curso?.descricao?.length || 0) > 130 && !descricaoExpandida[curso.id] ? curso.descricao : ''"
-            matTooltipPosition="above" style="margin: 0; word-break: break-word;">
-            {{ curso.descricao || 'Treinamento de qualificação institucional.' }}
-          </p>
-
-          @if ((curso?.descricao?.length || 0) > 130) {
-          <button type="button" (click)="descricaoExpandida[curso.id] = !descricaoExpandida[curso.id]"
-            style="margin-top: 6px; padding: 0; border: none; background: transparent; color: var(--text-brand); font-size: 12px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 3px;">
-            <span>{{ descricaoExpandida[curso.id] ? 'Mostrar menos' : 'Leia mais' }}</span>
-            <mat-icon style="font-size: 15px; width: 15px; height: 15px;">
-              {{ descricaoExpandida[curso.id] ? 'expand_less' : 'expand_more' }}
-            </mat-icon>
-          </button>
-          }
-        </div>
-
-        <!-- Barrinha de Percentual de Progresso -->
+    <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(310px, 1fr)); gap: 20px;">
+      @for (trilha of minhasTrilhas; track trilha.id) {
+      <mat-card
+        style="border-radius: 10px; border: 1px solid var(--border-color); box-shadow: var(--card-shadow) !important; background: var(--bg-card); display: flex; flex-direction: column; justify-content: space-between; overflow: hidden;">
+        <!-- Faixa Superior da Trilha -->
         <div
-          style="background: var(--bg-subtle); padding: 10px 12px; border-radius: 8px; border: 1px solid var(--border-color);">
-          <div
-            style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; font-size: 12px; font-weight: 600;">
-            <span style="color: var(--text-muted);">Progresso</span>
-            <span
-              [style.color]="obterProgressoCurso(curso) === 100 ? '#10b981' : (obterProgressoCurso(curso) > 0 ? 'var(--text-brand)' : 'var(--text-muted)')">
-              {{ obterProgressoCurso(curso) }}% concluído
-            </span>
-          </div>
-          <div
-            style="width: 100%; height: 7px; background: var(--bg-card); border-radius: 999px; overflow: hidden; border: 1px solid var(--border-color);">
-            <div [style.width.%]="obterProgressoCurso(curso)"
-              [style.background]="obterProgressoCurso(curso) === 100 ? '#10b981' : 'linear-gradient(90deg, #003366 0%, #0284c7 100%)'"
-              style="height: 100%; border-radius: 999px; transition: width 0.4s ease;">
-            </div>
-          </div>
+          style="padding: 10px 16px; background: var(--bg-subtle); border-bottom: 1px solid var(--border-color); display: flex; justify-content: space-between; align-items: center; gap: 8px;">
+          <span
+            style="font-size: 11px; font-weight: 700; color: var(--text-brand); text-transform: uppercase; letter-spacing: 0.4px; display: inline-flex; align-items: center; gap: 5px;">
+            <mat-icon style="font-size: 15px; width: 15px; height: 15px;">account_tree</mat-icon>
+            {{ trilha.concluidos }} de {{ trilha.totalCursos }} etapas concluídas
+          </span>
+
+          <span [style.color]="trilha.progressoTrilha === 100 ? '#10b981' : 'var(--text-secondary)'"
+            style="font-size: 11px; font-weight: 800;">
+            {{ trilha.progressoTrilha === 100 ? 'CONCLUÍDA' : 'EM JORNADA' }}
+          </span>
         </div>
-      </mat-card-content>
 
+        <mat-card-content
+          style="padding: 16px !important; flex: 1; display: flex; flex-direction: column; justify-content: space-between; gap: 14px;">
+          <div>
+            <h3
+              style="margin: 0 0 4px 0; font-size: 16px; font-weight: 700; color: var(--text-primary); line-height: 1.3;">
+              {{ trilha.titulo }}
+            </h3>
+            @if (trilha.descricao) {
+            <p style="margin: 0 0 12px 0; font-size: 12.5px; color: var(--text-muted); line-height: 1.4;">
+              {{ trilha.descricao }}
+            </p>
+            }
 
-      <mat-card-actions class="course-actions"
-        style="padding: 12px 16px; border-top: 1px solid var(--border-color); display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;">
-        @if (curso.obrigatorio) {
-        <span class="required-badge"
-          style="background-color: rgba(239, 68, 68, 0.15); color: #f87171; border: 1px solid rgba(239, 68, 68, 0.35); padding: 4px 8px; border-radius: 4px; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.4px; flex-shrink: 0;">Obrigatório</span>
-        } @else {
-        <div></div>
-        }
-        <button mat-flat-button color="primary"
-          [style.background-color]="obterProgressoCurso(curso) === 100 ? '#10b981' : 'var(--brand-primary)'"
-          style="color: #ffffff !important; font-weight: 600; font-size: 13px; border-radius: 6px; height: 36px; padding: 0 16px;"
-          (click)="acessarCurso(curso.id)">
-          {{ obterProgressoCurso(curso) === 100 ? 'Revisar Curso' : (obterProgressoCurso(curso) > 0 ? 'Continuar Estudo'
-          : 'Acessar Curso') }}
-        </button>
-      </mat-card-actions>
-    </mat-card>
-    }
-  </div>
+            <!-- Lista de Etapas Sequenciais (1 -> 2 -> 3) -->
+            <div style="display: flex; flex-direction: column; gap: 6px; margin-top: 8px;">
+              @for (etapa of trilha.etapas; track etapa.treinamentoId) {
+              <div (click)="acessarCurso(etapa.treinamentoId)" [matTooltip]="'Clique para acessar: ' + etapa.titulo"
+                style="display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 10px; border-radius: 6px; background: var(--bg-subtle); border: 1px solid var(--border-color); cursor: pointer; transition: border-color 0.2s;">
+                <div style="display: flex; align-items: center; gap: 8px; min-width: 0;">
+                  <span
+                    [style.background-color]="etapa.status === 'CONCLUIDO' || etapa.progresso >= 100 ? '#10b981' : 'var(--bg-active-link)'"
+                    [style.color]="etapa.status === 'CONCLUIDO' || etapa.progresso >= 100 ? '#ffffff' : 'var(--text-brand)'"
+                    style="width: 20px; height: 20px; border-radius: 50%; font-size: 10.5px; font-weight: 800; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;">
+                    {{ etapa.status === 'CONCLUIDO' || etapa.progresso >= 100 ? '✓' : etapa.ordem }}
+                  </span>
+                  <span
+                    style="font-size: 12.5px; font-weight: 600; color: var(--text-primary); overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">
+                    {{ etapa.titulo }}
+                  </span>
+                </div>
+                <span
+                  [style.color]="etapa.status === 'CONCLUIDO' || etapa.progresso >= 100 ? '#10b981' : 'var(--text-muted)'"
+                  style="font-size: 11px; font-weight: 700; flex-shrink: 0;">
+                  {{ etapa.progresso }}%
+                </span>
+              </div>
+              }
+            </div>
+          </div>
+
+          <!-- Progresso Consolidado da Trilha -->
+          <div
+            style="background: var(--bg-subtle); padding: 10px 12px; border-radius: 8px; border: 1px solid var(--border-color);">
+            <div
+              style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; font-size: 12px; font-weight: 600;">
+              <span style="color: var(--text-muted);">Progresso da Trilha</span>
+              <span [style.color]="trilha.progressoTrilha === 100 ? '#10b981' : 'var(--text-brand)'">
+                {{ trilha.progressoTrilha }}%
+              </span>
+            </div>
+            <div
+              style="width: 100%; height: 7px; background: var(--bg-card); border-radius: 999px; overflow: hidden; border: 1px solid var(--border-color);">
+              <div [style.width.%]="trilha.progressoTrilha"
+                [style.background]="trilha.progressoTrilha === 100 ? '#10b981' : 'linear-gradient(90deg, #003366 0%, #0284c7 100%)'"
+                style="height: 100%; border-radius: 999px; transition: width 0.4s ease;">
+              </div>
+            </div>
+          </div>
+        </mat-card-content>
+
+        <mat-card-actions
+          style="padding: 12px 16px; border-top: 1px solid var(--border-color); display: flex; align-items: center; justify-content: space-between; gap: 8px;">
+          @if (trilha.obrigatoria) {
+          <span
+            style="background-color: rgba(239, 68, 68, 0.15); color: #f87171; border: 1px solid rgba(239, 68, 68, 0.35); padding: 4px 8px; border-radius: 4px; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.4px;">
+            Obrigatória
+          </span>
+          } @else {
+          <div></div>
+          }
+
+          <button mat-flat-button type="button" (click)="iniciarProximaEtapaTrilha(trilha)"
+            [style.background-color]="trilha.progressoTrilha === 100 ? '#10b981' : 'var(--brand-primary)'"
+            style="color: #ffffff !important; font-weight: 600; font-size: 13px; border-radius: 6px; height: 36px; padding: 0 16px;">
+            {{ trilha.progressoTrilha === 100 ? 'Revisar Trilha' : (trilha.progressoTrilha > 0 ? 'Continuar Trilha' :
+            'Iniciar Trilha') }}
+          </button>
+        </mat-card-actions>
+      </mat-card>
+      }
+    </div>
+  </section>
   }
-  <!-- MODO 2: LISTA COMPACTA -->
-  @if (modoVisualizacaoAluno === 'lista') {
-  <div
-    style="width: 100%; overflow-x: auto; background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 10px; box-shadow: var(--card-shadow);">
-    <table style="width: 100%; border-collapse: collapse; text-align: left;">
-      <thead>
-        <tr style="background: var(--bg-subtle); border-bottom: 1px solid var(--border-color);">
-          <th
-            style="padding: 14px 16px; font-size: 11px; font-weight: 700; color: var(--text-brand); text-transform: uppercase;">
-            Treinamento</th>
-          <th
-            style="padding: 14px 12px; font-size: 11px; font-weight: 700; color: var(--text-brand); text-transform: uppercase;">
-            Tipo</th>
-          <th
-            style="padding: 14px 12px; font-size: 11px; font-weight: 700; color: var(--text-brand); text-transform: uppercase; min-width: 170px;">
-            Progresso</th>
-          <th
-            style="padding: 14px 16px; font-size: 11px; font-weight: 700; color: var(--text-brand); text-transform: uppercase; text-align: right;">
-            Ação</th>
-        </tr>
-      </thead>
-      <tbody>
-        @for (curso of treinamentosExibidos; track curso.id) {
-        <tr style="border-bottom: 1px solid var(--border-color);">
-          <td style="padding: 14px 16px; max-width: 380px;">
-            <div style="font-size: 14px; font-weight: 700; color: var(--text-primary); margin-bottom: 4px;">
+  <!-- SEÇÃO 2: MEUS TREINAMENTOS DISPONÍVEIS -->
+  <section style="display: flex; flex-direction: column; gap: 16px;">
+    @if (!isLoading && treinamentos.length > 0) {
+    <!-- Barra Unificada: Título + Busca Compacta + Seletor Cards/Lista -->
+    <div
+      style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 14px; padding: 14px 18px; background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 10px; box-shadow: var(--card-shadow);">
+      <div>
+        <h2
+          style="margin: 0; font-size: 18px; font-weight: 700; color: var(--text-brand); letter-spacing: -0.4px; display: flex; align-items: center; gap: 8px;">
+          <mat-icon style="color: var(--text-brand);">school</mat-icon>
+          Meus Treinamentos Disponíveis
+          <span
+            style="font-size: 12px; font-weight: 700; padding: 2px 9px; border-radius: 999px; background: var(--bg-active-link); color: var(--text-brand); border: 1px solid var(--border-color);">
+            {{ treinamentos.length }}
+          </span>
+        </h2>
+        <p style="margin: 3px 0 0 0; color: var(--text-muted); font-size: 12.5px;">
+          Cursos liberados de acordo com sua empresa, unidade hospitalar ou cargo.
+        </p>
+      </div>
+
+      <div
+        style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap; flex: 1; justify-content: flex-end; min-width: 260px;">
+        <!-- Campo de Busca Integrado -->
+        <div style="position: relative; flex: 1; max-width: 300px; min-width: 200px;">
+          <mat-icon
+            style="position: absolute; left: 10px; top: 50%; transform: translateY(-50%); font-size: 18px; width: 18px; height: 18px; color: var(--text-muted);">
+            search
+          </mat-icon>
+          <input type="text" [(ngModel)]="filtroTexto" (input)="paginaAtual = 1"
+            placeholder="Filtrar treinamento pelo título..."
+            style="width: 100%; height: 36px; padding: 0 12px 0 34px; border-radius: 8px; border: 1px solid var(--border-color); background: var(--bg-subtle); color: var(--text-primary); font-size: 13px; box-sizing: border-box; outline: none;">
+        </div>
+
+        <!-- Seletor Cards / Lista -->
+        <div
+          style="display: inline-flex; align-items: center; background: var(--bg-subtle); padding: 3px; border-radius: 8px; border: 1px solid var(--border-color); gap: 3px;">
+          <button type="button" (click)="alterarModoVisualizacaoAluno('cards')"
+            [style.background-color]="modoVisualizacaoAluno === 'cards' ? 'var(--brand-primary)' : 'transparent'"
+            [style.color]="modoVisualizacaoAluno === 'cards' ? '#ffffff' : 'var(--text-muted)'"
+            style="border: none; border-radius: 6px; padding: 5px 11px; font-size: 12px; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 5px;">
+            <mat-icon style="font-size: 17px; width: 17px; height: 17px;">grid_view</mat-icon> Cards
+          </button>
+          <button type="button" (click)="alterarModoVisualizacaoAluno('lista')"
+            [style.background-color]="modoVisualizacaoAluno === 'lista' ? 'var(--brand-primary)' : 'transparent'"
+            [style.color]="modoVisualizacaoAluno === 'lista' ? '#ffffff' : 'var(--text-muted)'"
+            style="border: none; border-radius: 6px; padding: 5px 11px; font-size: 12px; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 5px;">
+            <mat-icon style="font-size: 17px; width: 17px; height: 17px;">view_list</mat-icon> Lista
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- MODO 1: GRADE DE CARDS -->
+    @if (modoVisualizacaoAluno === 'cards') {
+    <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(310px, 1fr)); gap: 20px;">
+      @for (curso of treinamentosExibidos; track curso.id) {
+      <mat-card
+        style="border-radius: 10px; border: 1px solid var(--border-color); box-shadow: var(--card-shadow) !important; display: flex; flex-direction: column; justify-content: space-between; background: var(--bg-card);">
+
+        <mat-card-header style="padding: 16px 16px 0 16px; display: flex; align-items: flex-start;">
+          <div class="course-icon-area"
+            style="background-color: var(--bg-active-link); border: 1px solid var(--border-color); padding: 8px; border-radius: 6px; color: var(--text-brand); margin-right: 12px; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
+            <mat-icon class="course-icon">school</mat-icon>
+          </div>
+          <div style="flex: 1; min-width: 0;">
+            <mat-card-title
+              style="color: var(--text-brand); font-size: 15px !important; font-weight: 700; line-height: 1.3; margin: 0; word-break: break-word;">
               {{ curso.titulo }}
-            </div>
-            <div [class.descricao-truncada-2]="!descricaoExpandida[curso.id]"
-              [matTooltip]="(curso?.descricao?.length || 0) > 100 && !descricaoExpandida[curso.id] ? curso.descricao : ''"
-              matTooltipPosition="above"
-              style="font-size: 12px; color: var(--text-muted); line-height: 1.4; word-break: break-word;">
-              <strong style="color: var(--text-secondary);">{{ curso.carga_horaria }}h</strong> • {{ curso.descricao ||
-              'Qualificação institucional' }}
-            </div>
-            @if ((curso?.descricao?.length || 0) > 100) {
+            </mat-card-title>
+            <mat-card-subtitle style="font-size: 12px; color: var(--text-muted); margin-top: 4px; display: block;">
+              Carga Horária: {{ curso.carga_horaria }}h
+            </mat-card-subtitle>
+          </div>
+        </mat-card-header>
+
+        <mat-card-content
+          style="padding: 16px !important; color: var(--text-secondary); font-size: 13px; flex: 1; display: flex; flex-direction: column; justify-content: space-between; line-height: 1.5; margin-top: 8px;">
+          <div style="margin: 0 0 16px 0;">
+            <p [class.descricao-truncada-3]="!descricaoExpandida[curso.id]"
+              [matTooltip]="(curso?.descricao?.length || 0) > 130 && !descricaoExpandida[curso.id] ? curso.descricao : ''"
+              matTooltipPosition="above" style="margin: 0; word-break: break-word;">
+              {{ curso.descricao || 'Treinamento de qualificação institucional.' }}
+            </p>
+
+            @if ((curso?.descricao?.length || 0) > 130) {
             <button type="button" (click)="descricaoExpandida[curso.id] = !descricaoExpandida[curso.id]"
-              style="margin-top: 4px; padding: 0; border: none; background: transparent; color: var(--text-brand); font-size: 11.5px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 2px;">
+              style="margin-top: 6px; padding: 0; border: none; background: transparent; color: var(--text-brand); font-size: 12px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 3px;">
               <span>{{ descricaoExpandida[curso.id] ? 'Mostrar menos' : 'Leia mais' }}</span>
-              <mat-icon style="font-size: 14px; width: 14px; height: 14px;">
+              <mat-icon style="font-size: 15px; width: 15px; height: 15px;">
                 {{ descricaoExpandida[curso.id] ? 'expand_less' : 'expand_more' }}
               </mat-icon>
             </button>
             }
-          </td>
-          <td style="padding: 14px 12px; white-space: nowrap;">
-            @if (curso.obrigatorio) {
-            <span
-              style="background-color: rgba(239, 68, 68, 0.15); color: #f87171; border: 1px solid rgba(239, 68, 68, 0.35); padding: 3px 8px; border-radius: 4px; font-size: 10px; font-weight: 700; text-transform: uppercase;">Obrigatório</span>
-            } @else {
-            <span
-              style="background-color: var(--bg-subtle); color: var(--text-secondary); border: 1px solid var(--border-color); padding: 3px 8px; border-radius: 4px; font-size: 10px; font-weight: 700; text-transform: uppercase;">Eletivo</span>
-            }
-          </td>
-          <td style="padding: 14px 12px;">
+          </div>
+
+          <!-- Barrinha de Percentual de Progresso -->
+          <div
+            style="background: var(--bg-subtle); padding: 10px 12px; border-radius: 8px; border: 1px solid var(--border-color);">
             <div
-              style="display: flex; justify-content: space-between; font-size: 11px; font-weight: 700; margin-bottom: 4px;">
-              <span [style.color]="obterProgressoCurso(curso) === 100 ? '#10b981' : 'var(--text-secondary)'">{{
-                obterProgressoCurso(curso) }}% concluído</span>
+              style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; font-size: 12px; font-weight: 600;">
+              <span style="color: var(--text-muted);">Progresso</span>
+              <span
+                [style.color]="obterProgressoCurso(curso) === 100 ? '#10b981' : (obterProgressoCurso(curso) > 0 ? 'var(--text-brand)' : 'var(--text-muted)')">
+                {{ obterProgressoCurso(curso) }}% concluído
+              </span>
             </div>
             <div
-              style="width: 100%; height: 6px; background: var(--bg-subtle); border-radius: 999px; overflow: hidden;">
+              style="width: 100%; height: 7px; background: var(--bg-card); border-radius: 999px; overflow: hidden; border: 1px solid var(--border-color);">
               <div [style.width.%]="obterProgressoCurso(curso)"
                 [style.background]="obterProgressoCurso(curso) === 100 ? '#10b981' : 'linear-gradient(90deg, #003366 0%, #0284c7 100%)'"
-                style="height: 100%; border-radius: 999px;">
+                style="height: 100%; border-radius: 999px; transition: width 0.4s ease;">
               </div>
             </div>
-          </td>
-          <td style="padding: 14px 16px; text-align: right; white-space: nowrap;">
-            <button mat-flat-button
-              [style.background-color]="obterProgressoCurso(curso) === 100 ? '#10b981' : 'var(--brand-primary)'"
-              style="color: #ffffff !important; font-weight: 600; font-size: 12px; border-radius: 6px; height: 34px; padding: 0 14px;"
-              (click)="acessarCurso(curso.id)">
-              {{ obterProgressoCurso(curso) === 100 ? 'Revisar' : (obterProgressoCurso(curso) > 0 ? 'Continuar' :
-              'Acessar') }}
-            </button>
-          </td>
-        </tr>
-        }
-      </tbody>
-    </table>
-  </div>
-  }
+          </div>
+        </mat-card-content>
 
+        <mat-card-actions class="course-actions"
+          style="padding: 12px 16px; border-top: 1px solid var(--border-color); display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;">
+          @if (curso.obrigatorio) {
+          <span class="required-badge"
+            style="background-color: rgba(239, 68, 68, 0.15); color: #f87171; border: 1px solid rgba(239, 68, 68, 0.35); padding: 4px 8px; border-radius: 4px; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.4px; flex-shrink: 0;">Obrigatório</span>
+          } @else {
+          <div></div>
+          }
+          <button mat-flat-button color="primary"
+            [style.background-color]="obterProgressoCurso(curso) === 100 ? '#10b981' : 'var(--brand-primary)'"
+            style="color: #ffffff !important; font-weight: 600; font-size: 13px; border-radius: 6px; height: 36px; padding: 0 16px;"
+            (click)="acessarCurso(curso.id)">
+            {{ obterProgressoCurso(curso) === 100 ? 'Revisar Curso' : (obterProgressoCurso(curso) > 0 ? 'Continuar
+            Estudo'
+            : 'Acessar Curso') }}
+          </button>
+        </mat-card-actions>
+      </mat-card>
+      }
+    </div>
+    }
 
-  @if (totalPaginas > 1) {
-  <div
-    style="display: flex; justify-content: center; align-items: center; gap: 12px; margin-top: 32px; padding: 16px 4px 0 4px; border-top: 1px solid var(--border-color); flex-wrap: wrap;">
-    <button mat-stroked-button [disabled]="paginaAtual === 1" (click)="paginaAnterior()"
-      style="border-color: var(--text-brand); color: var(--text-brand); min-width: auto; padding: 0 12px; height: 36px;">
-      <mat-icon style="vertical-align: middle; margin: 0;">chevron_left</mat-icon>
-      <span style="margin-left: 4px; font-size: 13px; font-weight: 600;">Anterior</span>
-    </button>
-    <span
-      style="font-size: 13px; color: var(--text-secondary); font-weight: 500; text-align: center; white-space: nowrap; padding: 0 8px;">
-      Página <strong style="color: var(--text-brand);">{{ paginaAtual }}</strong> de {{ totalPaginas }}
-    </span>
-    <button mat-stroked-button [disabled]="paginaAtual === totalPaginas" (click)="proximaPagina()"
-      style="border-color: var(--text-brand); color: var(--text-brand); min-width: auto; padding: 0 12px; height: 36px;">
-      <span style="margin-right: 4px; font-size: 13px; font-weight: 600;">Próxima</span>
-      <mat-icon style="vertical-align: middle; margin: 0;">chevron_right</mat-icon>
-    </button>
-  </div>
-  }
-  }
+    <!-- MODO 2: LISTA COMPACTA -->
+    @if (modoVisualizacaoAluno === 'lista') {
+    <div
+      style="width: 100%; overflow-x: auto; background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 10px; box-shadow: var(--card-shadow);">
+      <table style="width: 100%; border-collapse: collapse; text-align: left;">
+        <thead>
+          <tr style="background: var(--bg-subtle); border-bottom: 1px solid var(--border-color);">
+            <th
+              style="padding: 14px 16px; font-size: 11px; font-weight: 700; color: var(--text-brand); text-transform: uppercase;">
+              Treinamento</th>
+            <th
+              style="padding: 14px 12px; font-size: 11px; font-weight: 700; color: var(--text-brand); text-transform: uppercase;">
+              Tipo</th>
+            <th
+              style="padding: 14px 12px; font-size: 11px; font-weight: 700; color: var(--text-brand); text-transform: uppercase; min-width: 170px;">
+              Progresso</th>
+            <th
+              style="padding: 14px 16px; font-size: 11px; font-weight: 700; color: var(--text-brand); text-transform: uppercase; text-align: right;">
+              Ação</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (curso of treinamentosExibidos; track curso.id) {
+          <tr style="border-bottom: 1px solid var(--border-color);">
+            <td style="padding: 14px 16px; max-width: 380px;">
+              <div style="font-size: 14px; font-weight: 700; color: var(--text-primary); margin-bottom: 4px;">
+                {{ curso.titulo }}
+              </div>
+              <div [class.descricao-truncada-2]="!descricaoExpandida[curso.id]"
+                [matTooltip]="(curso?.descricao?.length || 0) > 100 && !descricaoExpandida[curso.id] ? curso.descricao : ''"
+                matTooltipPosition="above"
+                style="font-size: 12px; color: var(--text-muted); line-height: 1.4; word-break: break-word;">
+                <strong style="color: var(--text-secondary);">{{ curso.carga_horaria }}h</strong> • {{ curso.descricao
+                ||
+                'Qualificação institucional' }}
+              </div>
+              @if ((curso?.descricao?.length || 0) > 100) {
+              <button type="button" (click)="descricaoExpandida[curso.id] = !descricaoExpandida[curso.id]"
+                style="margin-top: 4px; padding: 0; border: none; background: transparent; color: var(--text-brand); font-size: 11.5px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 2px;">
+                <span>{{ descricaoExpandida[curso.id] ? 'Mostrar menos' : 'Leia mais' }}</span>
+                <mat-icon style="font-size: 14px; width: 14px; height: 14px;">
+                  {{ descricaoExpandida[curso.id] ? 'expand_less' : 'expand_more' }}
+                </mat-icon>
+              </button>
+              }
+            </td>
+            <td style="padding: 14px 12px; white-space: nowrap;">
+              @if (curso.obrigatorio) {
+              <span
+                style="background-color: rgba(239, 68, 68, 0.15); color: #f87171; border: 1px solid rgba(239, 68, 68, 0.35); padding: 3px 8px; border-radius: 4px; font-size: 10px; font-weight: 700; text-transform: uppercase;">Obrigatório</span>
+              } @else {
+              <span
+                style="background-color: var(--bg-subtle); color: var(--text-secondary); border: 1px solid var(--border-color); padding: 3px 8px; border-radius: 4px; font-size: 10px; font-weight: 700; text-transform: uppercase;">Eletivo</span>
+              }
+            </td>
+            <td style="padding: 14px 12px;">
+              <div
+                style="display: flex; justify-content: space-between; font-size: 11px; font-weight: 700; margin-bottom: 4px;">
+                <span [style.color]="obterProgressoCurso(curso) === 100 ? '#10b981' : 'var(--text-secondary)'">{{
+                  obterProgressoCurso(curso) }}% concluído</span>
+              </div>
+              <div
+                style="width: 100%; height: 6px; background: var(--bg-subtle); border-radius: 999px; overflow: hidden;">
+                <div [style.width.%]="obterProgressoCurso(curso)"
+                  [style.background]="obterProgressoCurso(curso) === 100 ? '#10b981' : 'linear-gradient(90deg, #003366 0%, #0284c7 100%)'"
+                  style="height: 100%; border-radius: 999px;">
+                </div>
+              </div>
+            </td>
+            <td style="padding: 14px 16px; text-align: right; white-space: nowrap;">
+              <button mat-flat-button
+                [style.background-color]="obterProgressoCurso(curso) === 100 ? '#10b981' : 'var(--brand-primary)'"
+                style="color: #ffffff !important; font-weight: 600; font-size: 12px; border-radius: 6px; height: 34px; padding: 0 14px;"
+                (click)="acessarCurso(curso.id)">
+                {{ obterProgressoCurso(curso) === 100 ? 'Revisar' : (obterProgressoCurso(curso) > 0 ? 'Continuar' :
+                'Acessar') }}
+              </button>
+            </td>
+          </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+    }
 
+    @if (totalPaginas > 1) {
+    <div
+      style="display: flex; justify-content: center; align-items: center; gap: 12px; margin-top: 24px; padding: 16px 4px 0 4px; border-top: 1px solid var(--border-color); flex-wrap: wrap;">
+      <button mat-stroked-button [disabled]="paginaAtual === 1" (click)="paginaAnterior()"
+        style="border-color: var(--text-brand); color: var(--text-brand); min-width: auto; padding: 0 12px; height: 36px;">
+        <mat-icon style="vertical-align: middle; margin: 0;">chevron_left</mat-icon>
+        <span style="margin-left: 4px; font-size: 13px; font-weight: 600;">Anterior</span>
+      </button>
+      <span
+        style="font-size: 13px; color: var(--text-secondary); font-weight: 500; text-align: center; white-space: nowrap; padding: 0 8px;">
+        Página <strong style="color: var(--text-brand);">{{ paginaAtual }}</strong> de {{ totalPaginas }}
+      </span>
+      <button mat-stroked-button [disabled]="paginaAtual === totalPaginas" (click)="proximaPagina()"
+        style="border-color: var(--text-brand); color: var(--text-brand); min-width: auto; padding: 0 12px; height: 36px;">
+        <span style="margin-right: 4px; font-size: 13px; font-weight: 600;">Próxima</span>
+        <mat-icon style="vertical-align: middle; margin: 0;">chevron_right</mat-icon>
+      </button>
+    </div>
+    }
+    }
 
-  @if (!isLoading && treinamentos.length === 0) {
-  <div class="empty-state"
-    style="text-align: center; padding: 48px 16px; color: var(--text-muted); background: var(--bg-card); border-radius: 12px; border: 1px dashed var(--border-color); box-shadow: var(--card-shadow); margin-top: 16px;">
-    <mat-icon class="empty-icon"
-      style="font-size: 48px; width: 48px; height: 48px; color: var(--text-muted); margin: 0 auto;">info</mat-icon>
-    <p style="font-size: 15px; margin-top: 12px; font-weight: 500; padding: 0 10px; color: var(--text-secondary);">
-      Nenhum treinamento localizado ou
-      liberado para o seu perfil atual.</p>
-  </div>
-
-  }
+    @if (!isLoading && treinamentos.length === 0) {
+    <div class="empty-state"
+      style="text-align: center; padding: 48px 16px; color: var(--text-muted); background: var(--bg-card); border-radius: 12px; border: 1px dashed var(--border-color); box-shadow: var(--card-shadow);">
+      <mat-icon class="empty-icon"
+        style="font-size: 48px; width: 48px; height: 48px; color: var(--text-muted); margin: 0 auto;">info</mat-icon>
+      <p style="font-size: 15px; margin-top: 12px; font-weight: 500; padding: 0 10px; color: var(--text-secondary);">
+        Nenhum treinamento localizado ou liberado para o seu perfil atual.
+      </p>
+    </div>
+    }
+  </section>
 </div>
+
+
 
 <div *ngIf="abaAtiva === 'progresso'" style="animation: fadeIn 0.3s ease;">
   <div style="margin-bottom: 24px; padding: 0 4px;">

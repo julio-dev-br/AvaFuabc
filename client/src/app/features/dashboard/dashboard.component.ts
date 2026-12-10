@@ -21,6 +21,7 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { AlertsService } from '../../core/services/alerts.service';
+import { TrilhaService } from '../../core/services/trilha.service';
 
 @Component({
   selector: 'app-dashboard',
@@ -51,8 +52,11 @@ export class DashboardComponent implements OnInit {
   private http = inject(HttpClient);
   private activatedRoute = inject(ActivatedRoute);
   private router = inject(Router);
+  private trilhaService = inject(TrilhaService);
 
- public descricaoExpandida: Record<number, boolean> = {};
+  minhasTrilhas: any[] = [];
+
+  public descricaoExpandida: Record<number, boolean> = {};
 
   private readonly apiUrl = `${environment.apiUrl}`;
 
@@ -229,7 +233,7 @@ export class DashboardComponent implements OnInit {
     }
   }
 
-    modoVisualizacaoAluno: 'cards' | 'lista' =
+  modoVisualizacaoAluno: 'cards' | 'lista' =
     (localStorage.getItem('ava_catalogo_aluno_view') as 'cards' | 'lista') || 'cards';
 
   alterarModoVisualizacaoAluno(modo: 'cards' | 'lista'): void {
@@ -271,8 +275,32 @@ export class DashboardComponent implements OnInit {
       error: (err) => {
         console.error('Erro ao buscar treinamentos:', err);
         this.isLoading = false;
-      }
+      },
     });
+
+    this.carregarMinhasTrilhas();
+  }
+
+  carregarMinhasTrilhas(): void {
+    this.trilhaService.listarMinhasTrilhas().subscribe({
+      next: (trilhas) => {
+        this.minhasTrilhas = trilhas || [];
+      },
+      error: (err) => {
+        console.error('Erro ao carregar trilhas do colaborador:', err);
+      },
+    });
+  }
+
+  iniciarProximaEtapaTrilha(trilha: any): void {
+    const etapas = trilha?.etapas || [];
+    if (etapas.length === 0) return;
+
+    const pendente = etapas.find((e: any) => e.status !== 'CONCLUIDO' && Number(e.progresso || 0) < 100);
+    const alvo = pendente || etapas[0];
+    if (alvo?.treinamentoId) {
+      this.acessarCurso(Number(alvo.treinamentoId));
+    }
   }
 
   carregarNotificacoes(): void {
@@ -297,7 +325,7 @@ export class DashboardComponent implements OnInit {
       },
       error: (err) => {
         console.error('Erro ao buscar gamificação:', err);
-        this.isLoading = false; 
+        this.isLoading = false;
       }
     });
   }

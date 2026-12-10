@@ -3,7 +3,7 @@ import { PrismaService } from '../prisma/prisma.service';
 
 @Injectable()
 export class TrilhaService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(private readonly prisma: PrismaService) { }
 
   async listarTodasAdmin() {
     const trilhas = await this.prisma.trilha.findMany({
@@ -38,11 +38,18 @@ export class TrilhaService {
   }
 
   async listarMinhasTrilhas(user: any) {
-    const userId = Number(user.id);
-    const empresaId = user.empresa_id ? BigInt(user.empresa_id) : null;
-    const cargoId = user.cargo_id ? BigInt(user.cargo_id) : null;
+    const userId = Number(user?.id);
+    if (!userId || isNaN(userId)) return [];
 
-    const condicoesPublico: any[] = [{ usuario_id: userId }];
+    const usuarioDb = await this.prisma.user.findUnique({
+      where: { id: userId },
+      select: { id: true, empresa_id: true, cargo_id: true },
+    });
+
+    const empresaId = usuarioDb?.empresa_id ?? null;
+    const cargoId = usuarioDb?.cargo_id ?? null;
+
+    const condicoesPublico: any[] = [{ tipo: 'USUARIO', usuario_id: userId }];
     if (empresaId && cargoId) {
       condicoesPublico.push({ tipo: 'EMPRESA_CARGO', empresa_id: empresaId, cargo_id: cargoId });
     }
@@ -109,6 +116,7 @@ export class TrilhaService {
     });
   }
 
+
   async criarTrilha(dto: { titulo: string; descricao?: string; obrigatoria?: boolean }) {
     if (!dto.titulo?.trim()) {
       throw new BadRequestException('Informe o título da trilha de aprendizagem.');
@@ -145,6 +153,21 @@ export class TrilhaService {
     const trilha = await this.prisma.trilha.findUnique({ where: { id: Number(trilhaId) } });
     if (!trilha) throw new NotFoundException('Trilha não localizada.');
 
+    const treinamento = await this.prisma.treinamento.findUnique({
+      where: { id: Number(treinamentoId) },
+      select: { id: true, titulo: true, ativo: true, status_homologacao: true },
+    });
+
+    if (!treinamento) {
+      throw new NotFoundException('Treinamento não localizado.');
+    }
+
+    if (!treinamento.ativo || treinamento.status_homologacao !== 'PUBLICADO') {
+      throw new BadRequestException(
+        `O treinamento "${treinamento.titulo}" ainda não está publicado e não pode ser adicionado a uma trilha.`,
+      );
+    }
+
     const maiorOrdem = await this.prisma.trilhaTreinamento.aggregate({
       where: { trilha_id: Number(trilhaId) },
       _max: { ordem: true },
@@ -169,6 +192,7 @@ export class TrilhaService {
     await this.sincronizarMatriculasDaTrilha(Number(trilhaId));
     return item;
   }
+
 
   async removerTreinamentoDaTrilha(trilhaId: number, treinamentoId: number) {
     await this.prisma.trilhaTreinamento.deleteMany({

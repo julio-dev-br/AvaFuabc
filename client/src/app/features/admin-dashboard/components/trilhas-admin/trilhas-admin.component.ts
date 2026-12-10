@@ -16,20 +16,20 @@ import { AlertsService } from '../../../../core/services/alerts.service';
 import { ConfirmDialogComponent } from '../../../../core/components/confirm-dialog.component';
 
 @Component({
-    selector: 'app-trilhas-admin',
-    standalone: true,
-    imports: [
-        CommonModule,
-        FormsModule,
-        MatIconModule,
-        MatButtonModule,
-        MatFormFieldModule,
-        MatInputModule,
-        MatSelectModule,
-        MatCheckboxModule,
-        MatProgressBarModule,
-    ],
-    template: `
+  selector: 'app-trilhas-admin',
+  standalone: true,
+  imports: [
+    CommonModule,
+    FormsModule,
+    MatIconModule,
+    MatButtonModule,
+    MatFormFieldModule,
+    MatInputModule,
+    MatSelectModule,
+    MatCheckboxModule,
+    MatProgressBarModule,
+  ],
+  template: `
     <div style="display: flex; flex-direction: column; gap: 20px; width: 100%; box-sizing: border-box;">
       <!-- Cabeçalho -->
       <div
@@ -248,191 +248,195 @@ import { ConfirmDialogComponent } from '../../../../core/components/confirm-dial
   `,
 })
 export class TrilhasAdminComponent implements OnInit {
-    private trilhaService = inject(TrilhaService);
-    private treinamentoService = inject(TreinamentoService);
-    private alerts = inject(AlertsService);
-    private dialog = inject(MatDialog);
+  private trilhaService = inject(TrilhaService);
+  private treinamentoService = inject(TreinamentoService);
+  private alerts = inject(AlertsService);
+  private dialog = inject(MatDialog);
 
-    trilhas: any[] = [];
-    cursosDisponiveis: any[] = [];
-    listaEmpresas: any[] = [];
-    listaCargos: any[] = [];
-    listaUsuarios: any[] = [];
+  trilhas: any[] = [];
+  cursosDisponiveis: any[] = [];
+  listaEmpresas: any[] = [];
+  listaCargos: any[] = [];
+  listaUsuarios: any[] = [];
 
-    isLoading = false;
-    exibirFormNovaTrilha = false;
-    novaTrilha = { titulo: '', descricao: '', obrigatoria: true };
+  isLoading = false;
+  exibirFormNovaTrilha = false;
+  novaTrilha = { titulo: '', descricao: '', obrigatoria: true };
 
-    cursoSelecionadoPorTrilha: Record<number, number | null> = {};
-    formPublicoPorTrilha: Record<
-        number,
-        { tipo: 'EMPRESA' | 'CARGO' | 'EMPRESA_CARGO' | 'USUARIO'; empresaId: string | null; cargoId: string | null; usuarioId: number | null }
-    > = {};
+  cursoSelecionadoPorTrilha: Record<number, number | null> = {};
+  formPublicoPorTrilha: Record<
+    number,
+    { tipo: 'EMPRESA' | 'CARGO' | 'EMPRESA_CARGO' | 'USUARIO'; empresaId: string | null; cargoId: string | null; usuarioId: number | null }
+  > = {};
 
-    ngOnInit(): void {
+  ngOnInit(): void {
+    this.carregarDados();
+  }
+
+  getFormPublico(trilhaId: number) {
+    if (!this.formPublicoPorTrilha[trilhaId]) {
+      this.formPublicoPorTrilha[trilhaId] = {
+        tipo: 'EMPRESA_CARGO',
+        empresaId: null,
+        cargoId: null,
+        usuarioId: null,
+      };
+    }
+    return this.formPublicoPorTrilha[trilhaId];
+  }
+
+  carregarDados(): void {
+    this.isLoading = true;
+    this.trilhaService.listarTodasAdmin().subscribe({
+      next: (dados) => {
+        this.trilhas = dados || [];
+        this.isLoading = false;
+      },
+      error: () => (this.isLoading = false),
+    });
+
+    this.treinamentoService.obterTreinamentosGerencial().subscribe({
+      next: (cursos) =>
+      (this.cursosDisponiveis = (cursos || []).filter(
+        (c: any) => c.ativo === true || c.statusCiclo === 'PUBLICADO'
+      )),
+    });
+
+
+    this.treinamentoService.obterEmpresasERP().subscribe({
+      next: (emps) => (this.listaEmpresas = emps || []),
+    });
+
+    this.treinamentoService.obterCargosERP().subscribe({
+      next: (cargos) => (this.listaCargos = cargos || []),
+    });
+
+    this.treinamentoService.obterFuncionariosERP().subscribe({
+      next: (users) => (this.listaUsuarios = users || []),
+    });
+  }
+
+  salvarNovaTrilha(): void {
+    if (!this.novaTrilha.titulo.trim()) return;
+    this.trilhaService.criarTrilha(this.novaTrilha).subscribe({
+      next: () => {
+        this.alerts.sucesso('Trilha de aprendizagem criada com sucesso!');
+        this.novaTrilha = { titulo: '', descricao: '', obrigatoria: true };
+        this.exibirFormNovaTrilha = false;
         this.carregarDados();
+      },
+      error: (err) => this.alerts.erro(err.error?.message || 'Erro ao criar trilha.'),
+    });
+  }
+
+  confirmarExclusaoTrilha(trilha: any): void {
+    const ref = this.dialog.open(ConfirmDialogComponent, {
+      width: '420px',
+      data: {
+        titulo: 'Excluir Trilha de Aprendizagem',
+        mensagem: `Deseja realmente excluir a trilha "${trilha.titulo}"? Os cursos individuais não serão apagados.`,
+      },
+    });
+
+    ref.afterClosed().subscribe((ok: boolean) => {
+      if (!ok) return;
+      this.trilhaService.excluirTrilha(Number(trilha.id)).subscribe({
+        next: () => {
+          this.alerts.sucesso('Trilha removida com sucesso!');
+          this.carregarDados();
+        },
+        error: () => this.alerts.erro('Não foi possível excluir a trilha.'),
+      });
+    });
+  }
+
+  adicionarCursoNaTrilha(trilhaId: number): void {
+    const treinamentoId = this.cursoSelecionadoPorTrilha[trilhaId];
+    if (!treinamentoId) return;
+
+    this.trilhaService.adicionarTreinamento(trilhaId, Number(treinamentoId)).subscribe({
+      next: () => {
+        this.alerts.sucesso('Treinamento adicionado à trilha e matrículas sincronizadas!');
+        this.cursoSelecionadoPorTrilha[trilhaId] = null;
+        this.carregarDados();
+      },
+      error: () => this.alerts.erro('Erro ao adicionar treinamento na trilha.'),
+    });
+  }
+
+  removerCursoDaTrilha(trilhaId: number, treinamentoId: number): void {
+    this.trilhaService.removerTreinamento(trilhaId, treinamentoId).subscribe({
+      next: () => {
+        this.alerts.sucesso('Treinamento removido da trilha.');
+        this.carregarDados();
+      },
+      error: () => this.alerts.erro('Erro ao remover treinamento da trilha.'),
+    });
+  }
+
+  vincularRegraPublico(trilhaId: number): void {
+    const f = this.getFormPublico(trilhaId);
+    const nomeEmp = this.listaEmpresas.find((e) => String(e.id) === String(f.empresaId))?.nome || '';
+    const nomeCargo = this.listaCargos.find((c) => String(c.id) === String(f.cargoId))?.nome || '';
+    const nomeUser = this.listaUsuarios.find((u) => Number(u.id) === Number(f.usuarioId))?.nome || '';
+
+    let descricaoRef = '';
+    if (f.tipo === 'EMPRESA_CARGO') {
+      if (!f.empresaId || !f.cargoId) {
+        this.alerts.erro('Selecione tanto a Empresa quanto a Função.');
+        return;
+      }
+      descricaoRef = `${nomeEmp} × ${nomeCargo}`;
+    } else if (f.tipo === 'EMPRESA') {
+      if (!f.empresaId) {
+        this.alerts.erro('Selecione a Empresa.');
+        return;
+      }
+      descricaoRef = `Empresa: ${nomeEmp}`;
+    } else if (f.tipo === 'CARGO') {
+      if (!f.cargoId) {
+        this.alerts.erro('Selecione a Função / Cargo.');
+        return;
+      }
+      descricaoRef = `Função: ${nomeCargo}`;
+    } else if (f.tipo === 'USUARIO') {
+      if (!f.usuarioId) {
+        this.alerts.erro('Selecione o Colaborador.');
+        return;
+      }
+      descricaoRef = `Colaborador: ${nomeUser}`;
     }
 
-    getFormPublico(trilhaId: number) {
-        if (!this.formPublicoPorTrilha[trilhaId]) {
-            this.formPublicoPorTrilha[trilhaId] = {
-                tipo: 'EMPRESA_CARGO',
-                empresaId: null,
-                cargoId: null,
-                usuarioId: null,
-            };
-        }
-        return this.formPublicoPorTrilha[trilhaId];
-    }
+    this.trilhaService
+      .vincularPublico(trilhaId, {
+        tipo: f.tipo,
+        empresaId: f.empresaId,
+        cargoId: f.cargoId,
+        usuarioId: f.usuarioId,
+        descricaoRef,
+      })
+      .subscribe({
+        next: () => {
+          this.alerts.sucesso('Regra de público vinculada e matrículas sincronizadas!');
+          this.formPublicoPorTrilha[trilhaId] = {
+            tipo: 'EMPRESA_CARGO',
+            empresaId: null,
+            cargoId: null,
+            usuarioId: null,
+          };
+          this.carregarDados();
+        },
+        error: () => this.alerts.erro('Erro ao vincular regra de público na trilha.'),
+      });
+  }
 
-    carregarDados(): void {
-        this.isLoading = true;
-        this.trilhaService.listarTodasAdmin().subscribe({
-            next: (dados) => {
-                this.trilhas = dados || [];
-                this.isLoading = false;
-            },
-            error: () => (this.isLoading = false),
-        });
-
-        this.treinamentoService.obterTreinamentosGerencial().subscribe({
-            next: (cursos) => (this.cursosDisponiveis = cursos || []),
-        });
-
-        this.treinamentoService.obterEmpresasERP().subscribe({
-            next: (emps) => (this.listaEmpresas = emps || []),
-        });
-
-        this.treinamentoService.obterCargosERP().subscribe({
-            next: (cargos) => (this.listaCargos = cargos || []),
-        });
-
-        this.treinamentoService.obterFuncionariosERP().subscribe({
-            next: (users) => (this.listaUsuarios = users || []),
-        });
-    }
-
-    salvarNovaTrilha(): void {
-        if (!this.novaTrilha.titulo.trim()) return;
-        this.trilhaService.criarTrilha(this.novaTrilha).subscribe({
-            next: () => {
-                this.alerts.sucesso('Trilha de aprendizagem criada com sucesso!');
-                this.novaTrilha = { titulo: '', descricao: '', obrigatoria: true };
-                this.exibirFormNovaTrilha = false;
-                this.carregarDados();
-            },
-            error: (err) => this.alerts.erro(err.error?.message || 'Erro ao criar trilha.'),
-        });
-    }
-
-    confirmarExclusaoTrilha(trilha: any): void {
-        const ref = this.dialog.open(ConfirmDialogComponent, {
-            width: '420px',
-            data: {
-                titulo: 'Excluir Trilha de Aprendizagem',
-                mensagem: `Deseja realmente excluir a trilha "${trilha.titulo}"? Os cursos individuais não serão apagados.`,
-            },
-        });
-
-        ref.afterClosed().subscribe((ok: boolean) => {
-            if (!ok) return;
-            this.trilhaService.excluirTrilha(Number(trilha.id)).subscribe({
-                next: () => {
-                    this.alerts.sucesso('Trilha removida com sucesso!');
-                    this.carregarDados();
-                },
-                error: () => this.alerts.erro('Não foi possível excluir a trilha.'),
-            });
-        });
-    }
-
-    adicionarCursoNaTrilha(trilhaId: number): void {
-        const treinamentoId = this.cursoSelecionadoPorTrilha[trilhaId];
-        if (!treinamentoId) return;
-
-        this.trilhaService.adicionarTreinamento(trilhaId, Number(treinamentoId)).subscribe({
-            next: () => {
-                this.alerts.sucesso('Treinamento adicionado à trilha e matrículas sincronizadas!');
-                this.cursoSelecionadoPorTrilha[trilhaId] = null;
-                this.carregarDados();
-            },
-            error: () => this.alerts.erro('Erro ao adicionar treinamento na trilha.'),
-        });
-    }
-
-    removerCursoDaTrilha(trilhaId: number, treinamentoId: number): void {
-        this.trilhaService.removerTreinamento(trilhaId, treinamentoId).subscribe({
-            next: () => {
-                this.alerts.sucesso('Treinamento removido da trilha.');
-                this.carregarDados();
-            },
-            error: () => this.alerts.erro('Erro ao remover treinamento da trilha.'),
-        });
-    }
-
-    vincularRegraPublico(trilhaId: number): void {
-        const f = this.getFormPublico(trilhaId);
-        const nomeEmp = this.listaEmpresas.find((e) => String(e.id) === String(f.empresaId))?.nome || '';
-        const nomeCargo = this.listaCargos.find((c) => String(c.id) === String(f.cargoId))?.nome || '';
-        const nomeUser = this.listaUsuarios.find((u) => Number(u.id) === Number(f.usuarioId))?.nome || '';
-
-        let descricaoRef = '';
-        if (f.tipo === 'EMPRESA_CARGO') {
-            if (!f.empresaId || !f.cargoId) {
-                this.alerts.erro('Selecione tanto a Empresa quanto a Função.');
-                return;
-            }
-            descricaoRef = `${nomeEmp} × ${nomeCargo}`;
-        } else if (f.tipo === 'EMPRESA') {
-            if (!f.empresaId) {
-                this.alerts.erro('Selecione a Empresa.');
-                return;
-            }
-            descricaoRef = `Empresa: ${nomeEmp}`;
-        } else if (f.tipo === 'CARGO') {
-            if (!f.cargoId) {
-                this.alerts.erro('Selecione a Função / Cargo.');
-                return;
-            }
-            descricaoRef = `Função: ${nomeCargo}`;
-        } else if (f.tipo === 'USUARIO') {
-            if (!f.usuarioId) {
-                this.alerts.erro('Selecione o Colaborador.');
-                return;
-            }
-            descricaoRef = `Colaborador: ${nomeUser}`;
-        }
-
-        this.trilhaService
-            .vincularPublico(trilhaId, {
-                tipo: f.tipo,
-                empresaId: f.empresaId,
-                cargoId: f.cargoId,
-                usuarioId: f.usuarioId,
-                descricaoRef,
-            })
-            .subscribe({
-                next: () => {
-                    this.alerts.sucesso('Regra de público vinculada e matrículas sincronizadas!');
-                    this.formPublicoPorTrilha[trilhaId] = {
-                        tipo: 'EMPRESA_CARGO',
-                        empresaId: null,
-                        cargoId: null,
-                        usuarioId: null,
-                    };
-                    this.carregarDados();
-                },
-                error: () => this.alerts.erro('Erro ao vincular regra de público na trilha.'),
-            });
-    }
-
-    removerRegraPublico(publicoId: number): void {
-        this.trilhaService.removerPublico(publicoId).subscribe({
-            next: () => {
-                this.alerts.sucesso('Regra removida da trilha.');
-                this.carregarDados();
-            },
-            error: () => this.alerts.erro('Erro ao remover regra.'),
-        });
-    }
+  removerRegraPublico(publicoId: number): void {
+    this.trilhaService.removerPublico(publicoId).subscribe({
+      next: () => {
+        this.alerts.sucesso('Regra removida da trilha.');
+        this.carregarDados();
+      },
+      error: () => this.alerts.erro('Erro ao remover regra.'),
+    });
+  }
 }
