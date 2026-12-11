@@ -12,7 +12,7 @@ export class AuthService {
     private prismaService: PrismaService,
     private jwtService: JwtService,
     private protheusService: ProtheusService,
-  ) {}
+  ) { }
 
   async signup(data: SignUpDTO) {
     if (!data.name || data.name.trim() === '') {
@@ -119,6 +119,17 @@ export class AuthService {
 
     if (!user.ativo) {
       throw new UnauthorizedException('Seu acesso encontra-se inativo. Procure o RH.');
+    }
+
+    if (user.acesso_expira_em && new Date() > new Date(user.acesso_expira_em)) {
+      await this.prismaService.user.update({
+        where: { id: user.id },
+        data: { ativo: false },
+      });
+      const dataFormatada = new Date(user.acesso_expira_em).toLocaleDateString('pt-BR');
+      throw new UnauthorizedException(
+        `Seu acesso temporário expirou em ${dataFormatada}. Caso seu contrato tenha sido renovado, solicite a reativação ao T&D/RH.`,
+      );
     }
 
     const passwordMatch = await bcrypt.compare(data.password, user.password);

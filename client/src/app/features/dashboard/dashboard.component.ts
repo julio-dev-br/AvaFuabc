@@ -60,6 +60,52 @@ export class DashboardComponent implements OnInit {
 
   private readonly apiUrl = `${environment.apiUrl}`;
 
+  subAbaCursos: 'treinamentos' | 'trilhas' = 'treinamentos';
+
+  filtroTextoTrilhas: string = '';
+  paginaAtualTrilhas: number = 1;
+  itensPorPaginaTrilhas: number = 6;
+
+  get minhasTrilhasExibidas(): any[] {
+    const busca = this.filtroTextoTrilhas.toLowerCase().trim();
+    const filtradas = this.minhasTrilhas.filter(
+      (t) =>
+        t.titulo?.toLowerCase().includes(busca) ||
+        t.descricao?.toLowerCase().includes(busca)
+    );
+
+    const maxPaginas = Math.ceil(filtradas.length / this.itensPorPaginaTrilhas) || 1;
+    if (this.paginaAtualTrilhas > maxPaginas) {
+      this.paginaAtualTrilhas = 1;
+    }
+
+    const inicio = (this.paginaAtualTrilhas - 1) * this.itensPorPaginaTrilhas;
+    return filtradas.slice(inicio, inicio + this.itensPorPaginaTrilhas);
+  }
+
+  get totalPaginasTrilhas(): number {
+    const busca = this.filtroTextoTrilhas.toLowerCase().trim();
+    const filtradas = this.minhasTrilhas.filter(
+      (t) =>
+        t.titulo?.toLowerCase().includes(busca) ||
+        t.descricao?.toLowerCase().includes(busca)
+    );
+    return Math.ceil(filtradas.length / this.itensPorPaginaTrilhas) || 1;
+  }
+
+  proximaPaginaTrilhas(): void {
+    if (this.paginaAtualTrilhas < this.totalPaginasTrilhas) {
+      this.paginaAtualTrilhas++;
+    }
+  }
+
+  paginaAnteriorTrilhas(): void {
+    if (this.paginaAtualTrilhas > 1) {
+      this.paginaAtualTrilhas--;
+    }
+  }
+
+
   // Arrays estruturais que guardam os dados vindos do banco PostgreSQL
   treinamentos: any[] = [];
   notificacoes: any[] = [];

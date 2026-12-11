@@ -25,6 +25,7 @@ model User {
   password               String
   role                   String    @default("user")
   ativo                  Boolean   @default(true)
+  acesso_expira_em       DateTime?
   avatar_url             String?
   sincronizado_em        DateTime?
   createdAt              DateTime  @default(now()) @map("created_at")
@@ -44,6 +45,7 @@ model User {
   leituras_materiais LeituraMaterial[]
   pesquisas_reacao   PesquisaReacao[]
 }
+
 
 model Treinamento {
   id                 Int       @id @default(autoincrement())

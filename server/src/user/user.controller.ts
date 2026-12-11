@@ -19,9 +19,12 @@ interface CriarUsuarioInput {
   role: Role;
   password?: string;
   vincularProtheus?: boolean;
+  empresa_id?: string | null;
   empresa_nome?: string;
+  cargo_id?: string | null;
   cargo_nome?: string;
   centro_custo_descricao?: string;
+  diasValidade?: number | null;
 }
 
 
@@ -41,7 +44,7 @@ export class UserController {
       orderBy: { name: 'asc' },
     });
 
-    return usuarios.map(u => ({
+    return usuarios.map((u) => ({
       id: u.id,
       name: u.name || '—',
       email: u.email,
@@ -49,15 +52,17 @@ export class UserController {
       matricula: u.matricula || '—',
       role: u.role,
       ativo: u.ativo,
+      acesso_expira_em: u.acesso_expira_em,
+      isExterno: !u.matricula && !u.sincronizado_em,
       unidade: {
-        nome: u.empresa_nome || '—'
+        nome: u.empresa_nome || '—',
       },
       departamento: {
-        nome: u.centro_custo_descricao || '—'
+        nome: u.centro_custo_descricao || '—',
       },
       cargo: {
-        nome: u.cargo_nome || '—'
-      }
+        nome: u.cargo_nome || '—',
+      },
     }));
   }
 
@@ -78,11 +83,8 @@ export class UserController {
     }
 
     const cpfLimpo = body.cpf ? body.cpf.replace(/\D/g, '') : '';
-    if (validarNoProtheus && cpfLimpo.length !== 11) {
-      throw new BadRequestException('O CPF de 11 dígitos é obrigatório para validação no Protheus.');
-    }
-    if (!validarNoProtheus && cpfLimpo.length > 0 && cpfLimpo.length !== 11) {
-      throw new BadRequestException('Se informado, o CPF deve conter 11 dígitos.');
+    if (cpfLimpo.length !== 11) {
+      throw new BadRequestException('O CPF completo (11 dígitos) é obrigatório para acesso à plataforma.');
     }
 
     const emailExiste = await this.prisma.user.findUnique({
@@ -93,14 +95,12 @@ export class UserController {
       throw new BadRequestException('Este e-mail já está cadastrado no sistema.');
     }
 
-    if (cpfLimpo.length === 11) {
-      const cpfExiste = await this.prisma.user.findUnique({
-        where: { cpf: cpfLimpo },
-      });
+    const cpfExiste = await this.prisma.user.findUnique({
+      where: { cpf: cpfLimpo },
+    });
 
-      if (cpfExiste) {
-        throw new BadRequestException('Este CPF já possui uma conta cadastrada no sistema.');
-      }
+    if (cpfExiste) {
+      throw new BadRequestException('Este CPF já possui uma conta cadastrada no sistema.');
     }
 
     let funcionarioErp: any = null;
@@ -114,9 +114,14 @@ export class UserController {
       return apenasNumeros ? BigInt(apenasNumeros) : null;
     };
 
-    const empresaId = funcionarioErp ? toBigIntSafe(funcionarioErp.empresa_id) : null;
+    const empresaId = funcionarioErp ? toBigIntSafe(funcionarioErp.empresa_id) : toBigIntSafe(body.empresa_id);
     const deptoId = funcionarioErp ? toBigIntSafe(funcionarioErp.departamento_id) : null;
-    const cargoId = funcionarioErp ? toBigIntSafe(funcionarioErp.cargo_id) : null;
+    const cargoId = funcionarioErp ? toBigIntSafe(funcionarioErp.cargo_id) : toBigIntSafe(body.cargo_id);
+
+    let acessoExpiraEm: Date | null = null;
+    if (!validarNoProtheus && body.diasValidade && Number(body.diasValidade) > 0) {
+      acessoExpiraEm = new Date(Date.now() + Number(body.diasValidade) * 24 * 60 * 60 * 1000);
+    }
 
     const senhaPadrao = body.password?.trim() || 'Fuabc@2026';
     const salt = await bcrypt.genSalt(10);
@@ -126,11 +131,12 @@ export class UserController {
       data: {
         email: body.email.trim().toLowerCase(),
         name: body.name.trim() || funcionarioErp?.nome,
-        cpf: cpfLimpo.length === 11 ? cpfLimpo : null,
+        cpf: cpfLimpo,
         matricula: funcionarioErp?.matricula || null,
         password: passwordHash,
         role: body.role || Role.USER,
         ativo: true,
+        acesso_expira_em: acessoExpiraEm,
         empresa_id: empresaId,
         unidade_id: empresaId,
         empresa_nome: funcionarioErp?.empresa_nome || body.empresa_nome?.trim() || 'Acesso Externo / Local',
@@ -147,6 +153,7 @@ export class UserController {
         email: true,
         cpf: true,
         matricula: true,
+        acesso_expira_em: true,
         empresa_nome: true,
         cargo_nome: true,
         centro_custo_descricao: true,
@@ -156,7 +163,44 @@ export class UserController {
     return novoUsuario;
   }
 
+  @Patch(':id/renovar-acesso')
+  @Roles(Role.MASTER, Role.ADMIN)
+  async renovarAcesso(
+    @Param('id') id: string,
+    @Body('dias') dias: number = 90,
+  ) {
+    const alvoId = Number(id);
+    if (!alvoId || isNaN(alvoId)) {
+      throw new BadRequestException('ID de usuário inválido.');
+    }
 
+    const usuario = await this.prisma.user.findUnique({ where: { id: alvoId } });
+    if (!usuario) {
+      throw new BadRequestException('Usuário não localizado.');
+    }
+
+    const qtdDias = Math.max(1, Number(dias) || 90);
+    const baseData =
+      usuario.acesso_expira_em && new Date(usuario.acesso_expira_em) > new Date()
+        ? new Date(usuario.acesso_expira_em)
+        : new Date();
+
+    const novaExpiracao = new Date(baseData.getTime() + qtdDias * 24 * 60 * 60 * 1000);
+
+    return this.prisma.user.update({
+      where: { id: alvoId },
+      data: {
+        ativo: true,
+        acesso_expira_em: novaExpiracao,
+      },
+      select: {
+        id: true,
+        name: true,
+        ativo: true,
+        acesso_expira_em: true,
+      },
+    });
+  }
 
 
   @Patch(':id/status')

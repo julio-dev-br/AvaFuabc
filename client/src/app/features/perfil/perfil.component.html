@@ -74,9 +74,6 @@
     </mat-card-content>
   </mat-card>
 
-
-
-
   <mat-card
     style="border-radius: 12px; border: 1px solid var(--border-color); background: var(--bg-card); box-shadow: var(--card-shadow) !important; padding: 24px;">
     <h3
@@ -117,15 +114,10 @@
       </div>
     </div>
   </mat-card>
-
-
-
-
 </div>
 
 <div *ngIf="abaPerfilAtiva === 'certificados'"
   style="animation: fadeIn 0.3s ease; display: flex; flex-direction: column; gap: 16px; max-width: 1200px; margin: 0 auto;">
-
   <h3 style="color: var(--text-brand); font-weight: 700; font-size: 16px; margin: 0 0 4px 0; letter-spacing: -0.3px;">
     Histórico Acadêmico e Certificações
   </h3>
@@ -151,82 +143,95 @@
   }
 
   @if (!isLoading) {
-  <mat-form-field appearance="outline" style="width: 100%; margin-bottom: 8px;">
+  <mat-form-field appearance="outline" style="width: 100%; margin-bottom: 8px;" class="compact-form">
     <mat-label>Pesquisar no seu Histórico Acadêmico</mat-label>
     <input matInput (keyup)="aplicarFiltroHistorico($event)" placeholder="Ex: NR-10, Compliance, Segurança...">
     <mat-icon matPrefix style="color: var(--text-muted); margin-right: 8px;">search</mat-icon>
   </mat-form-field>
+
   <mat-card
     style="border-radius: 12px; border: 1px solid var(--border-color); box-shadow: var(--card-shadow) !important; overflow: hidden; background: var(--bg-card);">
 
-    <table mat-table [dataSource]="historicoMatriculas" class="mat-elevation-z0 full-width-table"
-      style="width: 100%; background: transparent;">
-      <ng-container matColumnDef="treinamento">
-        <th mat-header-cell *matHeaderCellDef style="color: var(--text-brand); font-weight: 700; font-size: 13px;">
-          Treinamento </th>
-        <td mat-cell *matCellDef="let element" style="padding: 16px 8px;"> <strong
-            style="color: var(--text-primary);">{{element.titulo}}</strong> </td>
-      </ng-container>
-      <ng-container matColumnDef="progresso">
-        <th mat-header-cell *matHeaderCellDef style="color: var(--text-brand); font-weight: 700; font-size: 13px;">
-          Progresso </th>
-        <td mat-cell *matCellDef="let element" style="color: var(--text-secondary); font-weight: 500;">
-          {{element.progresso}}%
-        </td>
-      </ng-container>
-      <ng-container matColumnDef="nota">
-        <th mat-header-cell *matHeaderCellDef style="color: var(--text-brand); font-weight: 700; font-size: 13px;"> Nota
-          do
-          Quiz </th>
-        <td mat-cell *matCellDef="let element" style="color: var(--text-secondary);"> {{element.nota !== null ?
-          element.nota :
-          '-'}} </td>
-      </ng-container>
-      <ng-container matColumnDef="status">
-        <th mat-header-cell *matHeaderCellDef style="color: var(--text-brand); font-weight: 700; font-size: 13px;">
-          Situação
-        </th>
-        <td mat-cell *matCellDef="let element" style="padding: 16px 8px;">
-          <span class="status-tag" [class.status-concluido]="element.elegivel"
-            [class.status-andamento]="!element.elegivel">
-            {{element.elegivel ? 'Concluído' : 'Em Andamento'}}
-          </span>
-        </td>
-      </ng-container>
-      <ng-container matColumnDef="acoes">
-        <th mat-header-cell *matHeaderCellDef
-          style="text-align: right; color: var(--text-brand); font-weight: 700; font-size: 13px;"> Ações </th>
-        <td mat-cell *matCellDef="let element" style="text-align: right; padding: 16px 8px;">
-          @if (element.elegivel) {
-          <button mat-flat-button
-            style="background-color: #10b981 !important; color: white !important; font-weight: 600; font-size: 12px; border-radius: 6px; border: none; cursor: pointer; height: 32px; padding: 0 12px;"
-            (click)="baixarCertificado(element.id, element.titulo)">
-            <mat-icon
-              style="font-size: 16px; width: 16px; height: 16px; margin-right: 4px; vertical-align: middle;">workspace_premium</mat-icon>
-            Emitir Certificado
-          </button>
-          } @else {
-          <span
-            style="color: var(--text-muted); font-size: 12px; font-weight: 500; display: inline-flex; align-items: center; gap: 4px;"><mat-icon
-              style="font-size: 14px; width: 14px; height: 14px; vertical-align: middle;">lock</mat-icon>
-            Bloqueado</span>
-          }
-        </td>
-      </ng-container>
+    <div style="width: 100%; overflow-x: auto;">
+      <table mat-table [dataSource]="historicoMatriculas" class="mat-elevation-z0 full-width-table"
+        style="width: 100%; min-width: 580px; background: transparent;">
+        <ng-container matColumnDef="treinamento">
+          <th mat-header-cell *matHeaderCellDef
+            style="color: var(--text-brand); font-weight: 700; font-size: 13px; padding: 0 14px;">
+            Treinamento </th>
+          <td mat-cell *matCellDef="let element" style="padding: 14px;">
+            <strong style="color: var(--text-primary);">{{ element.titulo }}</strong>
+          </td>
+        </ng-container>
+        <ng-container matColumnDef="progresso">
+          <th mat-header-cell *matHeaderCellDef
+            style="color: var(--text-brand); font-weight: 700; font-size: 13px; white-space: nowrap; padding: 0 10px;">
+            Progresso </th>
+          <td mat-cell *matCellDef="let element"
+            style="color: var(--text-secondary); font-weight: 500; white-space: nowrap; padding: 14px 10px;">
+            {{ element.progresso }}%
+          </td>
+        </ng-container>
 
-      <tr mat-header-row *matHeaderRowDef="colunasTabela"
-        style="background-color: var(--bg-subtle); border-bottom: 1px solid var(--border-color); height: 48px;"></tr>
-      <tr mat-row *matRowDef="let row; columns: colunasTabela;"
-        style="border-bottom: 1px solid var(--border-color); height: 54px;"></tr>
+        <ng-container matColumnDef="nota">
+          <th mat-header-cell *matHeaderCellDef
+            style="color: var(--text-brand); font-weight: 700; font-size: 13px; white-space: nowrap; padding: 0 10px;">
+            Nota do Quiz </th>
+          <td mat-cell *matCellDef="let element"
+            style="color: var(--text-secondary); white-space: nowrap; padding: 14px 10px;">
+            {{ element.nota !== null ? element.nota : '-' }}
+          </td>
+        </ng-container>
 
+        <ng-container matColumnDef="status">
+          <th mat-header-cell *matHeaderCellDef
+            style="color: var(--text-brand); font-weight: 700; font-size: 13px; white-space: nowrap; padding: 0 10px;">
+            Situação </th>
+          <td mat-cell *matCellDef="let element" style="padding: 14px 10px; white-space: nowrap;">
+            <span class="status-tag" [class.status-concluido]="element.elegivel"
+              [class.status-andamento]="!element.elegivel"
+              style="white-space: nowrap; display: inline-flex; align-items: center;">
+              {{ element.elegivel ? 'Concluído' : 'Em Andamento' }}
+            </span>
+          </td>
+        </ng-container>
 
-    </table>
+        <ng-container matColumnDef="acoes">
+          <th mat-header-cell *matHeaderCellDef
+            style="text-align: right; color: var(--text-brand); font-weight: 700; font-size: 13px; white-space: nowrap; padding: 0 14px;">
+            Ações </th>
+          <td mat-cell *matCellDef="let element" style="text-align: right; padding: 14px; white-space: nowrap;">
+            @if (element.elegivel) {
+            <button mat-flat-button
+              style="background-color: #10b981 !important; color: white !important; font-weight: 600; font-size: 12px; border-radius: 6px; border: none; cursor: pointer; height: 34px; padding: 0 14px; white-space: nowrap; display: inline-flex; align-items: center; justify-content: center; gap: 6px;"
+              (click)="baixarCertificado(element.id, element.titulo)">
+              <mat-icon style="font-size: 16px; width: 16px; height: 16px; margin: 0;">workspace_premium</mat-icon>
+              <span>Emitir Certificado</span>
+            </button>
+            } @else {
+            <span
+              style="color: var(--text-muted); font-size: 12px; font-weight: 500; display: inline-flex; align-items: center; gap: 4px; white-space: nowrap;">
+              <mat-icon style="font-size: 14px; width: 14px; height: 14px;">lock</mat-icon>
+              Bloqueado
+            </span>
+            }
+          </td>
+        </ng-container>
+
+        <tr mat-header-row *matHeaderRowDef="colunasTabela"
+          style="background-color: var(--bg-subtle); border-bottom: 1px solid var(--border-color); height: 48px;"></tr>
+        <tr mat-row *matRowDef="let row; columns: colunasTabela;"
+          style="border-bottom: 1px solid var(--border-color); height: 54px;"></tr>
+      </table>
+    </div>
+
     <mat-paginator [pageSize]="5" [pageSizeOptions]="[5, 10, 20]" showFirstLastButtons
       aria-label="Selecionar página do histórico acadêmico"
       style="border-top: 1px solid var(--border-color); background: var(--bg-card); color: var(--text-secondary);">
     </mat-paginator>
   </mat-card>
   }
+
 </div>
 
 }

@@ -82,6 +82,7 @@ export class ControleUsuariosComponent implements OnInit {
     empresa_nome: '',
     cargo_id: null as string | null,
     cargo_nome: '',
+    diasValidade: 90 as number | null,
   };
 
 
@@ -248,6 +249,7 @@ export class ControleUsuariosComponent implements OnInit {
       empresa_nome: '',
       cargo_id: null as string | null,
       cargo_nome: '',
+      diasValidade: 90 as number | null,
     };
     this.dadosProtheus = null;
     this.cpfJaConsultado = '';
@@ -285,6 +287,67 @@ export class ControleUsuariosComponent implements OnInit {
       }
     });
   }
+
+  obterStatusVigencia(usuario: any): {
+    possuiPrazo: boolean;
+    label: string;
+    cor: string;
+    bg: string;
+    borda: string;
+  } {
+    if (!usuario?.acesso_expira_em) {
+      return { possuiPrazo: false, label: '', cor: '', bg: '', borda: '' };
+    }
+
+    const expira = new Date(usuario.acesso_expira_em);
+    const agora = new Date();
+    const diffMs = expira.getTime() - agora.getTime();
+    const diasRestantes = Math.ceil(diffMs / (1000 * 60 * 60 * 24));
+    const dataFmt = expira.toLocaleDateString('pt-BR');
+
+    if (diasRestantes <= 0) {
+      return {
+        possuiPrazo: true,
+        label: `Expirado (${dataFmt})`,
+        cor: '#ef4444',
+        bg: 'rgba(239, 68, 68, 0.14)',
+        borda: 'rgba(239, 68, 68, 0.35)',
+      };
+    }
+
+    if (diasRestantes <= 10) {
+      return {
+        possuiPrazo: true,
+        label: `Expira em ${diasRestantes}d (${dataFmt})`,
+        cor: '#f59e0b',
+        bg: 'rgba(245, 158, 11, 0.15)',
+        borda: 'rgba(245, 158, 11, 0.4)',
+      };
+    }
+
+    return {
+      possuiPrazo: true,
+      label: `Vigente até ${dataFmt}`,
+      cor: '#10b981',
+      bg: 'rgba(16, 185, 129, 0.14)',
+      borda: 'rgba(16, 185, 129, 0.35)',
+    };
+  }
+
+  renovarAcesso(usuario: any, dias: number = 90): void {
+    this.userService.renovarAcessoExterno(Number(usuario.id), dias).subscribe({
+      next: (res) => {
+        usuario.ativo = true;
+        usuario.acesso_expira_em = res.acesso_expira_em;
+        const novaData = new Date(res.acesso_expira_em).toLocaleDateString('pt-BR');
+        this.alerts.sucesso(`Acesso de ${usuario.name} renovado por +${dias} dias (até ${novaData})!`);
+      },
+      error: (err) => {
+        this.alerts.erro(err.error?.message || 'Não foi possível renovar o acesso.');
+      },
+    });
+  }
+
 
 
 }

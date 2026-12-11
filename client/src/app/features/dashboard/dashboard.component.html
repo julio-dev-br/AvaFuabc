@@ -18,16 +18,41 @@
 }
 @if (!isLoading) {
 <div *ngIf="abaAtiva === 'cursos'"
-  style="animation: fadeIn 0.3s ease; display: flex; flex-direction: column; gap: 28px;">
+  style="animation: fadeIn 0.3s ease; display: flex; flex-direction: column; gap: 20px; width: 100%;">
 
-  <!-- SEÇÃO 1: MINHAS TRILHAS DE APRENDIZAGEM -->
-  @if (!isLoading && minhasTrilhas.length > 0) {
-  <section style="display: flex; flex-direction: column; gap: 16px;">
+  <!-- BARRA DE ABAS (100% LARGURA - PADRÃO PERFIL E CERTIFICADOS) -->
+  <div
+    style="background-color: var(--bg-card); width: 100%; border: 1px solid var(--border-color); border-radius: 12px 12px 0 0; padding: 0 20px; display: flex; gap: 24px; flex-wrap: wrap; box-sizing: border-box;">
+
+    <button mat-button type="button"
+      style="padding: 16px 4px; font-weight: 700; font-size: 14px; border-radius: 0; border: none; cursor: pointer; height: 100%; border-bottom: 3px solid transparent; background: transparent; transition: all 0.2s;"
+      [style.border-bottom-color]="subAbaCursos === 'treinamentos' ? 'var(--text-brand)' : 'transparent'"
+      [style.color]="subAbaCursos === 'treinamentos' ? 'var(--text-brand)' : 'var(--text-muted)'"
+      (click)="subAbaCursos = 'treinamentos'">
+      Meus Treinamentos Disponíveis ({{ treinamentos.length }})
+    </button>
+
+    <button mat-button type="button"
+      style="padding: 16px 4px; font-weight: 700; font-size: 14px; border-radius: 0; border: none; cursor: pointer; height: 100%; border-bottom: 3px solid transparent; background: transparent; transition: all 0.2s;"
+      [style.border-bottom-color]="subAbaCursos === 'trilhas' ? 'var(--text-brand)' : 'transparent'"
+      [style.color]="subAbaCursos === 'trilhas' ? 'var(--text-brand)' : 'var(--text-muted)'"
+      (click)="subAbaCursos = 'trilhas'">
+      Minhas Trilhas de Aprendizagem ({{ minhasTrilhas.length }})
+    </button>
+
+  </div>
+
+  <!-- ABA 2: MINHAS TRILHAS DE APRENDIZAGEM -->
+  <!-- ABA 2: MINHAS TRILHAS DE APRENDIZAGEM -->
+  @if (subAbaCursos === 'trilhas') {
+  <section style="display: flex; flex-direction: column; gap: 16px; animation: fadeIn 0.3s ease;">
+    @if (minhasTrilhas.length > 0) {
+    <!-- Barra Unificada de Cabeçalho e Busca das Trilhas -->
     <div
-      style="display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 10px; padding: 0 2px;">
+      style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 14px; padding: 14px 18px; background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 10px; box-shadow: var(--card-shadow);">
       <div>
         <h2
-          style="margin: 0; font-size: 19px; font-weight: 700; color: var(--text-brand); letter-spacing: -0.4px; display: flex; align-items: center; gap: 8px;">
+          style="margin: 0; font-size: 18px; font-weight: 700; color: var(--text-brand); letter-spacing: -0.4px; display: flex; align-items: center; gap: 8px;">
           <mat-icon style="color: var(--text-brand);">route</mat-icon>
           Minhas Trilhas de Aprendizagem
           <span
@@ -35,14 +60,25 @@
             {{ minhasTrilhas.length }}
           </span>
         </h2>
-        <p style="margin: 4px 0 0 0; color: var(--text-muted); font-size: 13px;">
+        <p style="margin: 3px 0 0 0; color: var(--text-muted); font-size: 12.5px;">
           Jornadas sequenciais de capacitação direcionadas ao seu perfil profissional.
         </p>
+      </div>
+
+      <!-- Campo de Busca Integrado -->
+      <div style="position: relative; flex: 1; max-width: 300px; min-width: 220px;">
+        <mat-icon
+          style="position: absolute; left: 10px; top: 50%; transform: translateY(-50%); font-size: 18px; width: 18px; height: 18px; color: var(--text-muted);">
+          search
+        </mat-icon>
+        <input type="text" [(ngModel)]="filtroTextoTrilhas" (input)="paginaAtualTrilhas = 1"
+          placeholder="Filtrar trilha pelo título..."
+          style="width: 100%; height: 36px; padding: 0 12px 0 34px; border-radius: 8px; border: 1px solid var(--border-color); background: var(--bg-subtle); color: var(--text-primary); font-size: 13px; box-sizing: border-box; outline: none;">
       </div>
     </div>
 
     <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(310px, 1fr)); gap: 20px;">
-      @for (trilha of minhasTrilhas; track trilha.id) {
+      @for (trilha of minhasTrilhasExibidas; track trilha.id) {
       <mat-card
         style="border-radius: 10px; border: 1px solid var(--border-color); box-shadow: var(--card-shadow) !important; background: var(--bg-card); display: flex; flex-direction: column; justify-content: space-between; overflow: hidden;">
         <!-- Faixa Superior da Trilha -->
@@ -59,7 +95,6 @@
             {{ trilha.progressoTrilha === 100 ? 'CONCLUÍDA' : 'EM JORNADA' }}
           </span>
         </div>
-
         <mat-card-content
           style="padding: 16px !important; flex: 1; display: flex; flex-direction: column; justify-content: space-between; gap: 14px;">
           <div>
@@ -141,11 +176,43 @@
       </mat-card>
       }
     </div>
+
+    @if (totalPaginasTrilhas > 1) {
+    <div
+      style="display: flex; justify-content: center; align-items: center; gap: 12px; margin-top: 24px; padding: 16px 4px 0 4px; border-top: 1px solid var(--border-color); flex-wrap: wrap;">
+      <button mat-stroked-button [disabled]="paginaAtualTrilhas === 1" (click)="paginaAnteriorTrilhas()"
+        style="border-color: var(--text-brand); color: var(--text-brand); min-width: auto; padding: 0 12px; height: 36px;">
+        <mat-icon style="vertical-align: middle; margin: 0;">chevron_left</mat-icon>
+        <span style="margin-left: 4px; font-size: 13px; font-weight: 600;">Anterior</span>
+      </button>
+      <span
+        style="font-size: 13px; color: var(--text-secondary); font-weight: 500; text-align: center; white-space: nowrap; padding: 0 8px;">
+        Página <strong style="color: var(--text-brand);">{{ paginaAtualTrilhas }}</strong> de {{ totalPaginasTrilhas }}
+      </span>
+      <button mat-stroked-button [disabled]="paginaAtualTrilhas === totalPaginasTrilhas"
+        (click)="proximaPaginaTrilhas()"
+        style="border-color: var(--text-brand); color: var(--text-brand); min-width: auto; padding: 0 12px; height: 36px;">
+        <span style="margin-right: 4px; font-size: 13px; font-weight: 600;">Próxima</span>
+        <mat-icon style="vertical-align: middle; margin: 0;">chevron_right</mat-icon>
+      </button>
+    </div>
+    }
+    } @else {
+    <div
+      style="text-align: center; padding: 48px 16px; color: var(--text-muted); background: var(--bg-card); border-radius: 12px; border: 1px dashed var(--border-color); box-shadow: var(--card-shadow);">
+      <mat-icon style="font-size: 44px; width: 44px; height: 44px; opacity: 0.6;">route</mat-icon>
+      <p style="font-size: 15px; margin-top: 10px; font-weight: 500; color: var(--text-secondary);">
+        Nenhuma trilha de aprendizagem vinculada ao seu perfil no momento.
+      </p>
+    </div>
+    }
   </section>
   }
-  <!-- SEÇÃO 2: MEUS TREINAMENTOS DISPONÍVEIS -->
-  <section style="display: flex; flex-direction: column; gap: 16px;">
-    @if (!isLoading && treinamentos.length > 0) {
+
+  <!-- ABA 1: MEUS TREINAMENTOS DISPONÍVEIS -->
+  @if (subAbaCursos === 'treinamentos') {
+  <section style="display: flex; flex-direction: column; gap: 16px; animation: fadeIn 0.3s ease;">
+    @if (treinamentos.length > 0) {
     <!-- Barra Unificada: Título + Busca Compacta + Seletor Cards/Lista -->
     <div
       style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 14px; padding: 14px 18px; background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 10px; box-shadow: var(--card-shadow);">
@@ -281,7 +348,6 @@
       }
     </div>
     }
-
     <!-- MODO 2: LISTA COMPACTA -->
     @if (modoVisualizacaoAluno === 'lista') {
     <div
@@ -315,8 +381,7 @@
                 matTooltipPosition="above"
                 style="font-size: 12px; color: var(--text-muted); line-height: 1.4; word-break: break-word;">
                 <strong style="color: var(--text-secondary);">{{ curso.carga_horaria }}h</strong> • {{ curso.descricao
-                ||
-                'Qualificação institucional' }}
+                || 'Qualificação institucional' }}
               </div>
               @if ((curso?.descricao?.length || 0) > 100) {
               <button type="button" (click)="descricaoExpandida[curso.id] = !descricaoExpandida[curso.id]"
@@ -388,7 +453,7 @@
     }
     }
 
-    @if (!isLoading && treinamentos.length === 0) {
+    @if (treinamentos.length === 0) {
     <div class="empty-state"
       style="text-align: center; padding: 48px 16px; color: var(--text-muted); background: var(--bg-card); border-radius: 12px; border: 1px dashed var(--border-color); box-shadow: var(--card-shadow);">
       <mat-icon class="empty-icon"
@@ -399,23 +464,19 @@
     </div>
     }
   </section>
+  }
 </div>
-
-
 
 <div *ngIf="abaAtiva === 'progresso'" style="animation: fadeIn 0.3s ease;">
   <div style="margin-bottom: 24px; padding: 0 4px;">
     <h2 style="margin: 0; font-size: 20px; font-weight: 700; color: var(--text-brand); letter-spacing: -0.5px;">Seu
-      Desempenho &
-      Conquistas</h2>
+      Desempenho & Conquistas</h2>
     <p style="margin: 4px 0 0 0; color: var(--text-muted); font-size: 14px; line-height: 1.4;">Acompanhe suas insígnias
-      e veja a
-      sua posição no pódio da Fundação ABC.</p>
+      e veja a sua posição no pódio da Fundação ABC.</p>
   </div>
 
   <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 24px; padding: 4px;">
 
-    <!-- CARD ESQUERDO: Minhas Conquistas -->
     <mat-card
       style="border-radius: 8px; border: 1px solid var(--border-color); padding: 20px; background: var(--bg-card); box-shadow: var(--card-shadow) !important; box-sizing: border-box;">
       <h3
@@ -444,7 +505,6 @@
       </div>
     </mat-card>
 
-    <!-- CARD DIREITO: Ranking de Acertos -->
     <mat-card
       style="border-radius: 8px; border: 1px solid var(--border-color); padding: 20px; background: var(--bg-card); box-shadow: var(--card-shadow) !important; box-sizing: border-box;">
       <h3
@@ -474,6 +534,5 @@
   </div>
 </div>
 
-
-<div *ngIf="abaAtiva === 'kanban'" style="animation: fadeIn 0.3s ease;"> </div>
+<div *ngIf="abaAtiva === 'kanban'" style="animation: fadeIn 0.3s ease;"></div>
 }
