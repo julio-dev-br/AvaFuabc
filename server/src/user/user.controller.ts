@@ -160,6 +160,19 @@ export class UserController {
       },
     });
 
+    if (!body.password?.trim()) {
+      await this.prisma.notification.create({
+        data: {
+          usuario_id: novoUsuario.id,
+          titulo: 'Segurança da Conta: Altere sua senha inicial',
+          mensagem:
+            'Bem-vindo ao AVA Saber em Ação! Como seu primeiro acesso foi criado com senha provisória, recomendamos alterá-la em Meu Perfil > Alterar Senha de Acesso.',
+          lida: false,
+        },
+      });
+    }
+
+
     return novoUsuario;
   }
 

@@ -83,39 +83,40 @@ export class TrilhaService {
       },
     });
 
-    return trilhas.map((t) => {
-      const cursosAtivos = t.treinamentos.filter((tt) => tt.treinamento?.ativo);
-      const totalCursos = cursosAtivos.length;
-      const concluidos = cursosAtivos.filter((tt) => {
-        const mat = tt.treinamento.matriculas?.[0];
-        return mat && (mat.status === 'CONCLUIDO' || Number(mat.progresso) >= 100);
-      }).length;
-
-      const progressoTrilha = totalCursos > 0 ? Math.round((concluidos / totalCursos) * 100) : 0;
-
-      return {
-        id: t.id,
-        titulo: t.titulo,
-        descricao: t.descricao,
-        obrigatoria: t.obrigatoria,
-        progressoTrilha,
-        totalCursos,
-        concluidos,
-        etapas: cursosAtivos.map((tt) => {
+    return trilhas
+      .map((t) => {
+        const cursosAtivos = t.treinamentos.filter((tt) => tt.treinamento?.ativo);
+        const totalCursos = cursosAtivos.length;
+        const concluidos = cursosAtivos.filter((tt) => {
           const mat = tt.treinamento.matriculas?.[0];
-          return {
-            ordem: tt.ordem,
-            treinamentoId: tt.treinamento.id,
-            titulo: tt.treinamento.titulo,
-            carga_horaria: tt.treinamento.carga_horaria,
-            progresso: Number(mat?.progresso || 0),
-            status: mat?.status || 'PENDENTE',
-          };
-        }),
-      };
-    });
-  }
+          return mat && (mat.status === 'CONCLUIDO' || Number(mat.progresso) >= 100);
+        }).length;
 
+        const progressoTrilha = totalCursos > 0 ? Math.round((concluidos / totalCursos) * 100) : 0;
+
+        return {
+          id: t.id,
+          titulo: t.titulo,
+          descricao: t.descricao,
+          obrigatoria: t.obrigatoria,
+          progressoTrilha,
+          totalCursos,
+          concluidos,
+          etapas: cursosAtivos.map((tt) => {
+            const mat = tt.treinamento.matriculas?.[0];
+            return {
+              ordem: tt.ordem,
+              treinamentoId: tt.treinamento.id,
+              titulo: tt.treinamento.titulo,
+              carga_horaria: tt.treinamento.carga_horaria,
+              progresso: Number(mat?.progresso || 0),
+              status: mat?.status || 'PENDENTE',
+            };
+          }),
+        };
+      })
+      .filter((t) => t.totalCursos > 0);
+  }
 
   async criarTrilha(dto: { titulo: string; descricao?: string; obrigatoria?: boolean }) {
     if (!dto.titulo?.trim()) {
@@ -127,14 +128,25 @@ export class TrilhaService {
         titulo: dto.titulo.trim(),
         descricao: dto.descricao?.trim() || null,
         obrigatoria: dto.obrigatoria !== undefined ? Boolean(dto.obrigatoria) : true,
-        ativo: true,
+        ativo: false,
       },
     });
   }
 
   async atualizarTrilha(id: number, dto: { titulo?: string; descricao?: string; obrigatoria?: boolean; ativo?: boolean }) {
-    return this.prisma.trilha.update({
-      where: { id: Number(id) },
+    const trilhaId = Number(id);
+
+    if (dto.ativo === true) {
+      const qtdCursos = await this.prisma.trilhaTreinamento.count({
+        where: { trilha_id: trilhaId, treinamento: { ativo: true } },
+      });
+      if (qtdCursos === 0) {
+        throw new BadRequestException('Adicione pelo menos 1 treinamento publicado antes de publicar esta trilha.');
+      }
+    }
+
+    const atualizada = await this.prisma.trilha.update({
+      where: { id: trilhaId },
       data: {
         ...(dto.titulo !== undefined ? { titulo: dto.titulo.trim() } : {}),
         ...(dto.descricao !== undefined ? { descricao: dto.descricao?.trim() || null } : {}),
@@ -142,6 +154,12 @@ export class TrilhaService {
         ...(dto.ativo !== undefined ? { ativo: Boolean(dto.ativo) } : {}),
       },
     });
+
+    if (dto.ativo === true) {
+      await this.sincronizarMatriculasDaTrilha(trilhaId);
+    }
+
+    return atualizada;
   }
 
   async excluirTrilha(id: number) {
@@ -193,7 +211,6 @@ export class TrilhaService {
     return item;
   }
 
-
   async removerTreinamentoDaTrilha(trilhaId: number, treinamentoId: number) {
     await this.prisma.trilhaTreinamento.deleteMany({
       where: {
@@ -211,6 +228,13 @@ export class TrilhaService {
       await this.prisma.trilhaTreinamento.update({
         where: { id: restantes[i].id },
         data: { ordem: i + 1 },
+      });
+    }
+
+    if (restantes.length === 0) {
+      await this.prisma.trilha.update({
+        where: { id: Number(trilhaId) },
+        data: { ativo: false },
       });
     }
 
@@ -310,3 +334,4 @@ export class TrilhaService {
     }
   }
 }
+

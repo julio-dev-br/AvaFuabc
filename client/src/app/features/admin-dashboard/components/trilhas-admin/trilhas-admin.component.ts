@@ -31,7 +31,7 @@ import { ConfirmDialogComponent } from '../../../../core/components/confirm-dial
   ],
   template: `
     <div style="display: flex; flex-direction: column; gap: 20px; width: 100%; box-sizing: border-box;">
-      <!-- Cabeçalho -->
+    <!-- Cabeçalho -->
       <div
         style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 14px; background: var(--bg-card); padding: 18px 20px; border-radius: 10px; border: 1px solid var(--border-color); box-shadow: var(--card-shadow);">
         <div>
@@ -93,7 +93,6 @@ import { ConfirmDialogComponent } from '../../../../core/components/confirm-dial
         </div>
       </div>
       }
-
       <!-- Lista de Trilhas Cadastradas -->
       @if (!isLoading && trilhas.length === 0) {
       <div
@@ -106,11 +105,20 @@ import { ConfirmDialogComponent } from '../../../../core/components/confirm-dial
       @for (trilha of trilhas; track trilha.id) {
       <div
         style="background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 10px; padding: 20px; box-shadow: var(--card-shadow); display: flex; flex-direction: column; gap: 16px;">
+       
         <!-- Topo da Trilha -->
         <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 12px; border-bottom: 1px solid var(--border-color); padding-bottom: 14px;">
           <div style="flex: 1; min-width: 240px;">
             <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
               <h4 style="margin: 0; font-size: 16px; font-weight: 700; color: var(--text-primary);">{{ trilha.titulo }}</h4>
+
+              <span [style.background-color]="trilha.ativo ? 'rgba(16, 185, 129, 0.14)' : 'rgba(245, 158, 11, 0.15)'"
+                [style.color]="trilha.ativo ? '#10b981' : '#f59e0b'"
+                [style.border]="trilha.ativo ? '1px solid rgba(16, 185, 129, 0.35)' : '1px solid rgba(245, 158, 11, 0.4)'"
+                style="padding: 2px 8px; border-radius: 999px; font-size: 10.5px; font-weight: 700; text-transform: uppercase;">
+                {{ trilha.ativo ? 'Publicada' : 'Rascunho' }}
+              </span>
+
               <span [style.background-color]="trilha.obrigatoria ? 'rgba(239, 68, 68, 0.14)' : 'var(--bg-subtle)'"
                 [style.color]="trilha.obrigatoria ? '#f87171' : 'var(--text-secondary)'"
                 [style.border]="trilha.obrigatoria ? '1px solid rgba(239, 68, 68, 0.35)' : '1px solid var(--border-color)'"
@@ -123,11 +131,22 @@ import { ConfirmDialogComponent } from '../../../../core/components/confirm-dial
             }
           </div>
 
-          <button type="button" (click)="confirmarExclusaoTrilha(trilha)" title="Excluir trilha"
-            style="background: rgba(239, 68, 68, 0.12); border: 1px solid rgba(239, 68, 68, 0.35); color: #ef4444; border-radius: 6px; padding: 6px 10px; font-size: 12px; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 4px;">
-            <mat-icon style="font-size: 16px; width: 16px; height: 16px;">delete_outline</mat-icon>
-            Excluir
-          </button>
+          <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+            <button type="button" (click)="alternarPublicacaoTrilha(trilha)"
+              [style.background-color]="trilha.ativo ? 'var(--bg-subtle)' : '#10b981'"
+              [style.color]="trilha.ativo ? 'var(--text-secondary)' : '#ffffff'"
+              [style.border]="trilha.ativo ? '1px solid var(--border-color)' : 'none'"
+              style="border-radius: 6px; padding: 6px 12px; font-size: 12px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 5px; white-space: nowrap;">
+              <mat-icon style="font-size: 16px; width: 16px; height: 16px;">{{ trilha.ativo ? 'visibility_off' : 'publish' }}</mat-icon>
+              {{ trilha.ativo ? 'Mover p/ Rascunho' : 'Publicar Trilha' }}
+            </button>
+
+            <button type="button" (click)="confirmarExclusaoTrilha(trilha)" title="Excluir trilha"
+              style="background: rgba(239, 68, 68, 0.12); border: 1px solid rgba(239, 68, 68, 0.35); color: #ef4444; border-radius: 6px; padding: 6px 10px; font-size: 12px; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 4px; white-space: nowrap;">
+              <mat-icon style="font-size: 16px; width: 16px; height: 16px;">delete_outline</mat-icon>
+              Excluir
+            </button>
+          </div>
         </div>
 
         <!-- Grade: Etapas (Cursos) à esquerda + Elegibilidade (Empresa x Função / Colaborador Local) à direita -->
@@ -439,4 +458,27 @@ export class TrilhasAdminComponent implements OnInit {
       error: () => this.alerts.erro('Erro ao remover regra.'),
     });
   }
+
+  alternarPublicacaoTrilha(trilha: any): void {
+    const novoStatus = !trilha.ativo;
+    if (novoStatus && (!trilha.treinamentos || trilha.treinamentos.length === 0)) {
+      this.alerts.erro('Adicione pelo menos 1 treinamento na trilha antes de publicá-la.');
+      return;
+    }
+
+    this.trilhaService.atualizarTrilha(Number(trilha.id), { ativo: novoStatus }).subscribe({
+      next: () => {
+        this.alerts.sucesso(
+          novoStatus
+            ? `Trilha "${trilha.titulo}" publicada e liberada para os colaboradores! 🚀`
+            : `Trilha "${trilha.titulo}" movida para Rascunho.`
+        );
+        this.carregarDados();
+      },
+      error: (err) => {
+        this.alerts.erro(err.error?.message || 'Não foi possível alterar o status da trilha.');
+      },
+    });
+  }
+
 }
