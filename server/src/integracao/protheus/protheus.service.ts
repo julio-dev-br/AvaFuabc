@@ -32,15 +32,19 @@ export class ProtheusService {
       const baseUrl =
         process.env.PROTHEUS_API_URL ||
         'https://fundacaodo170819.protheus.cloudtotvs.com.br:4050/app/poadmin/api/v1';
-        
+
       const urlProtheus = `${baseUrl}/getEmployeeByCpf/${cpfLimpo}`;
 
       this.logger.log(`Consultando CPF no Protheus: ${urlProtheus}`);
 
+      const headers: Record<string, string> = {};
+      if (process.env.PROTHEUS_TOKEN?.trim()) {
+        headers['Authorization'] = `Bearer ${process.env.PROTHEUS_TOKEN.trim()}`;
+      }
+
       const { data } = await firstValueFrom(
         this.httpService.get<{ items: ProtheusEmployeeItem[] }>(urlProtheus, {
-          // Descomente e ajuste caso a API do RH exija autenticação:
-          // headers: { Authorization: `Bearer ${process.env.PROTHEUS_TOKEN}` },
+          headers,
         }),
       );
 
@@ -63,7 +67,6 @@ export class ProtheusService {
         departamento_id: colaborador.costCenter,
         departamento_nome: colaborador.costCenterDescription,
       };
-      
     } catch (error: any) {
       if (error instanceof BadRequestException) {
         throw error;
@@ -73,12 +76,13 @@ export class ProtheusService {
         `Falha na consulta ao Protheus para o CPF ${cpfLimpo}: ${error?.message || error}`,
         error?.response?.data || '',
       );
-      
+
       throw new InternalServerErrorException(
         'Não foi possível consultar a base do RH no momento. Tente novamente em instantes.',
       );
     }
   }
+
 
   private formatarTitleCase(texto: string): string {
     if (!texto) return '';
