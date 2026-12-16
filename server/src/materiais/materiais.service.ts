@@ -33,6 +33,36 @@ export class MateriaisService {
   async registrarLeitura(materialId: number, usuarioId: number) {
     const material = await this.prisma.material.findUnique({
       where: { id: materialId },
+      include: {
+        aula: {
+          include: {
+            modulo: {
+              include: {
+                treinamento: {
+                  include: {
+                    modulos: {
+                      include: {
+                        aulas: {
+                          include: {
+                            materiais: {
+                              include: {
+                                leituras: {
+                                  where: { usuario_id: usuarioId },
+                                  select: { id: true },
+                                },
+                              },
+                            },
+                          },
+                        },
+                      },
+                    },
+                  },
+                },
+              },
+            },
+          },
+        },
+      },
     });
 
     if (!material) {
@@ -56,10 +86,48 @@ export class MateriaisService {
       },
     });
 
+    const treinamento = material.aula?.modulo?.treinamento;
+    let cursoConcluido = false;
+
+    if (treinamento && treinamento.exige_avaliacao === false) {
+      const aulas = treinamento.modulos.flatMap((m) => m.aulas);
+      const todasUnidadesConcluidas =
+        aulas.length > 0 &&
+        aulas.every((aula) => {
+          const possuiVideo = Boolean(aula.video_url && aula.video_url.trim());
+          if (possuiVideo) return false;
+          if (aula.materiais.length === 0) return true;
+          return aula.materiais.every((mat) => mat.id === materialId || mat.leituras.length > 0);
+        });
+
+      if (todasUnidadesConcluidas) {
+        await this.prisma.matricula.upsert({
+          where: {
+            usuario_id_treinamento_id: {
+              usuario_id: usuarioId,
+              treinamento_id: treinamento.id,
+            },
+          },
+          update: {
+            status: 'CONCLUIDO',
+            progresso: 100,
+          },
+          create: {
+            usuario_id: usuarioId,
+            treinamento_id: treinamento.id,
+            status: 'CONCLUIDO',
+            progresso: 100,
+          },
+        });
+        cursoConcluido = true;
+      }
+    }
+
     return {
       material_id: materialId,
       lido: true,
       lido_em: leitura.lido_em,
+      cursoConcluido,
     };
   }
 

@@ -274,6 +274,7 @@
 
           <mat-card-actions
             style="padding: 12px 16px; border-top: 1px solid var(--border-color); display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; width: 100%; box-sizing: border-box;">
+            @if (podeGerenciarCurso(curso)) {
             <button mat-stroked-button
               style="color: var(--text-brand); border-color: var(--text-brand); font-size: 12px; height: 34px; padding: 0 10px;"
               (click)="abrirModalMateriais(curso.id, curso.titulo)">
@@ -281,6 +282,7 @@
                 style="margin-right: 4px; font-size: 18px; width: 18px; height: 18px; display: inline-flex; align-items: center; justify-content: center;">attach_file</mat-icon>
               Materiais
             </button>
+            }
 
             <div style="display: inline-flex; align-items: center; gap: 6px; flex-wrap: wrap;">
               @if (curso?.statusCiclo === 'EM_HOMOLOGACAO' && podePublicarCurso()) {
@@ -328,6 +330,7 @@
         }
       </div>
       }
+
 
 
       @if (modoVisualizacaoCatalogo === 'lista') {
@@ -417,6 +420,7 @@
               </td>
               <td style="padding: 14px 16px; text-align: right; white-space: nowrap;">
                 <div style="display: inline-flex; align-items: center; gap: 8px;">
+                  @if (podeGerenciarCurso(curso)) {
                   <button mat-stroked-button
                     style="color: var(--text-brand); border-color: var(--text-brand); font-size: 12px; height: 32px; padding: 0 10px;"
                     (click)="abrirModalMateriais(curso.id, curso.titulo)">
@@ -424,6 +428,7 @@
                       style="margin-right: 4px; font-size: 16px; width: 16px; height: 16px;">attach_file</mat-icon>
                     Materiais
                   </button>
+                  }
 
                   @if (curso?.statusCiclo === 'EM_HOMOLOGACAO' && podePublicarCurso()) {
                   <button mat-flat-button
@@ -471,6 +476,7 @@
         </table>
       </div>
       }
+
 
 
       @if (totalPaginasAdmin > 1) {
@@ -614,10 +620,23 @@
             }
           </div>
 
-          <mat-checkbox [(ngModel)]="curso.obrigatorio" color="primary"
-            style="font-weight: 600; color: var(--text-primary);">
-            Treinamento Obrigatório (Ativa auditoria compulsória de conformidade)
-          </mat-checkbox>
+          <div
+            style="display: flex; flex-direction: column; gap: 6px; width: 100%; padding-top: 6px; border-top: 1px solid var(--border-color);">
+            <mat-checkbox [(ngModel)]="curso.obrigatorio" color="primary"
+              style="font-weight: 600; color: var(--text-primary);">
+              Treinamento Obrigatório (Ativa auditoria compulsória de conformidade)
+            </mat-checkbox>
+
+            <mat-checkbox [(ngModel)]="curso.exige_avaliacao" color="primary"
+              style="font-weight: 600; color: var(--text-primary);">
+              Exigir Avaliação / Prova ao final das unidades
+            </mat-checkbox>
+
+            <mat-checkbox [(ngModel)]="curso.certificado" color="primary"
+              style="font-weight: 600; color: var(--text-primary);">
+              Emitir Certificado ao concluir o treinamento
+            </mat-checkbox>
+          </div>
         </div>
 
         <div style="text-align: right; margin-top: 12px; border-top: 1px solid var(--border-color); padding-top: 16px;">
@@ -630,7 +649,6 @@
         </div>
       </div>
       }
-
 
 
       @if (passoAtual === 2) {
@@ -692,8 +710,9 @@
         <div>
           <h3 style="color: var(--text-brand); font-weight: 700; margin: 0 0 4px 0; font-size: 16px;">Injeção de Aulas &
             Conteúdo Digital</h3>
-          <p style="margin: 0; color: var(--text-muted); font-size: 13px;">Anexe os vídeos e as diretrizes técnicas das
-            aulas que compõem este módulo.</p>
+          <p style="margin: 0; color: var(--text-muted); font-size: 13px;">Anexe os vídeos (opcional) e as diretrizes
+            técnicas das
+            unidades que compõem este módulo.</p>
         </div>
 
         @if (aulasDoModuloEdicao.length > 0) {
@@ -716,13 +735,14 @@
         }
 
         <mat-form-field appearance="outline" style="width: 100%;" class="compact-form">
-          <mat-label>Título da Aula</mat-label>
+          <mat-label>Título da Aula / Unidade</mat-label>
           <input matInput [(ngModel)]="aula.titulo" placeholder="Ex: Aula 1.1 - Protocolos de Desinfecção e EPIs">
         </mat-form-field>
 
         <mat-form-field appearance="outline" style="width: 100%;" class="compact-form">
-          <mat-label>URL do Vídeo (YouTube, Vimeo ou MP4)</mat-label>
-          <input matInput [(ngModel)]="aula.videoUrl" placeholder="https://youtube.com... ou link direto">
+          <mat-label>URL do Vídeo (opcional — deixe em branco para conteúdo só com materiais)</mat-label>
+          <input matInput [(ngModel)]="aula.videoUrl"
+            placeholder="https://youtube.com... ou deixe vazio para anexar apenas PDFs/materiais">
           <mat-icon matSuffix style="color: var(--text-muted); margin-right: 4px;">video_library</mat-icon>
         </mat-form-field>
 
@@ -738,7 +758,7 @@
             <mat-icon
               style="color: var(--text-brand); font-size: 20px; width: 20px; height: 20px;">format_list_numbered</mat-icon>
             <span style="font-size: 13px; color: var(--text-secondary); font-weight: 500;">
-              Esta videoaula está na posição de ordem número <strong style="color: var(--text-brand);">{{
+              Esta unidade está na posição de ordem número <strong style="color: var(--text-brand);">{{
                 aula.ordem }}</strong>.
             </span>
           </div>
@@ -756,11 +776,22 @@
           <button mat-button style="color: var(--text-muted); font-weight: 600; height: 40px;"
             (click)="passoAtual = 2">Voltar</button>
 
-          <button mat-stroked-button
-            [style.color]="!aula.titulo.trim() || !aula.videoUrl.trim() ? 'var(--text-muted)' : 'var(--text-brand)'"
-            [style.border-color]="!aula.titulo.trim() || !aula.videoUrl.trim() ? 'var(--border-color)' : 'var(--text-brand)'"
+          @if (idCursoCriado) {
+          <button type="button" mat-stroked-button [disabled]="aulasDoModuloEdicao.length === 0 && !idAulaCriada"
+            [style.color]="aulasDoModuloEdicao.length === 0 && !idAulaCriada ? 'var(--text-muted)' : 'var(--text-brand)'"
+            [style.border-color]="aulasDoModuloEdicao.length === 0 && !idAulaCriada ? 'var(--border-color)' : 'var(--text-brand)'"
             style="height: 40px; font-weight: 600; padding: 0 16px; border-radius: 6px;"
-            [disabled]="!aula.titulo.trim() || !aula.videoUrl.trim()" (click)="salvarAula()">
+            (click)="abrirModalMateriais(idCursoCriado, curso.titulo)">
+            <mat-icon
+              style="margin-right: 4px; font-size: 18px; width: 18px; height: 18px; display: inline-flex; align-items: center; justify-content: center;">attach_file</mat-icon>
+            Materiais
+          </button>
+          }
+
+          <button mat-stroked-button [style.color]="!aula.titulo.trim() ? 'var(--text-muted)' : 'var(--text-brand)'"
+            [style.border-color]="!aula.titulo.trim() ? 'var(--border-color)' : 'var(--text-brand)'"
+            style="height: 40px; font-weight: 600; padding: 0 16px; border-radius: 6px;"
+            [disabled]="!aula.titulo.trim()" (click)="salvarAula()">
             {{ editandoAulaExistente ? 'Salvar Alterações da Aula' : '+ Gravar e Add Outra Aula' }}
           </button>
 
@@ -775,6 +806,8 @@
         </div>
       </div>
       }
+
+
 
       @if (passoAtual === 4) {
 

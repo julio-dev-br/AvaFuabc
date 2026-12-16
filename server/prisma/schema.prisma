@@ -55,6 +55,7 @@ model Treinamento {
   obrigatorio        Boolean   @default(false)
   validade_dias      Int?
   certificado        Boolean   @default(true)
+  exige_avaliacao    Boolean @default(true)
   ativo              Boolean   @default(true)
   status_homologacao String    @default("RASCUNHO") // RASCUNHO | EM_HOMOLOGACAO | AJUSTES_SOLICITADOS | PUBLICADO
   parecer_curadoria  String?   @db.Text
@@ -62,6 +63,8 @@ model Treinamento {
   homologado_por_id  Int?
   homologado_em      DateTime?
   createdAt          DateTime  @default(now()) @map("created_at")
+
+
 
   // Relacionamentos
   publicos         TreinamentoPublico[]

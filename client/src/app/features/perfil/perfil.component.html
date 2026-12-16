@@ -188,10 +188,12 @@
             style="color: var(--text-brand); font-weight: 700; font-size: 13px; white-space: nowrap; padding: 0 10px;">
             Situação </th>
           <td mat-cell *matCellDef="let element" style="padding: 14px 10px; white-space: nowrap;">
-            <span class="status-tag" [class.status-concluido]="element.elegivel"
-              [class.status-andamento]="!element.elegivel"
+            <span class="status-tag"
+              [class.status-concluido]="element.elegivel || element.status === 'CONCLUIDO' || (element.progresso >= 100 && element.exige_avaliacao === false)"
+              [class.status-andamento]="!(element.elegivel || element.status === 'CONCLUIDO' || (element.progresso >= 100 && element.exige_avaliacao === false))"
               style="white-space: nowrap; display: inline-flex; align-items: center;">
-              {{ element.elegivel ? 'Concluído' : 'Em Andamento' }}
+              {{ (element.elegivel || element.status === 'CONCLUIDO' || (element.progresso >= 100 &&
+              element.exige_avaliacao === false)) ? 'Concluído' : 'Em Andamento' }}
             </span>
           </td>
         </ng-container>
@@ -201,7 +203,13 @@
             style="text-align: right; color: var(--text-brand); font-weight: 700; font-size: 13px; white-space: nowrap; padding: 0 14px;">
             Ações </th>
           <td mat-cell *matCellDef="let element" style="text-align: right; padding: 14px; white-space: nowrap;">
-            @if (element.elegivel) {
+            @if (element.certificado === false) {
+            <span
+              style="color: var(--text-muted); font-size: 12px; font-weight: 600; display: inline-flex; align-items: center; padding: 4px 10px; border-radius: 999px; background: var(--bg-subtle); border: 1px solid var(--border-color); white-space: nowrap;">
+              Sem certificado
+            </span>
+            } @else if (element.elegivel || ((element.status === 'CONCLUIDO' || element.progresso >= 100) &&
+            element.exige_avaliacao === false)) {
             <button mat-flat-button
               style="background-color: #10b981 !important; color: white !important; font-weight: 600; font-size: 12px; border-radius: 6px; border: none; cursor: pointer; height: 34px; padding: 0 14px; white-space: nowrap; display: inline-flex; align-items: center; justify-content: center; gap: 6px;"
               (click)="baixarCertificado(element.id, element.titulo)">
@@ -224,6 +232,8 @@
           style="border-bottom: 1px solid var(--border-color); height: 54px;"></tr>
       </table>
     </div>
+
+
 
     <mat-paginator [pageSize]="5" [pageSizeOptions]="[5, 10, 20]" showFirstLastButtons
       aria-label="Selecionar página do histórico acadêmico"

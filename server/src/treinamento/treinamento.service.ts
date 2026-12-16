@@ -62,7 +62,14 @@ export class TreinamentoService {
   }
 
   async criar(
-    data: { titulo: string; descricao?: string; carga_horaria: number; obrigatorio: boolean },
+    data: {
+      titulo: string;
+      descricao?: string;
+      carga_horaria: number;
+      obrigatorio: boolean;
+      certificado?: boolean;
+      exige_avaliacao?: boolean;
+    },
     usuarioId?: number,
   ) {
     const novoCurso = await this.prisma.treinamento.create({
@@ -74,7 +81,8 @@ export class TreinamentoService {
         ativo: false,
         status_homologacao: 'RASCUNHO',
         criado_por_id: usuarioId ? Number(usuarioId) : null,
-        certificado: true,
+        certificado: data.certificado !== undefined ? Boolean(data.certificado) : true,
+        exige_avaliacao: data.exige_avaliacao !== undefined ? Boolean(data.exige_avaliacao) : true,
       },
     });
 
@@ -124,17 +132,30 @@ export class TreinamentoService {
     });
   }
 
-  async criarAula(data: { moduloId: number; titulo: string; descricao?: string; videoUrl: string; ordem: number }) {
-    const urlCrua = data.videoUrl ? String(data.videoUrl).trim() : '';
-    const regexYoutube = /(?:youtube\.com\/(?:[^\/]+\/.+\/|(?:v|e(?:mbed)?)\/|.*[?&]v=)|youtu\.be\/|youtube\.com\/)([a-zA-Z0-9_-]{11})/;
+  private normalizarVideoUrlOpcional(videoUrl?: string | null): string {
+    const urlCrua = videoUrl ? String(videoUrl).trim() : '';
+    if (!urlCrua) {
+      return '';
+    }
+
+    const regexYoutube =
+      /(?:youtube\.com\/(?:[^\/]+\/.+\/|(?:v|e(?:mbed)?)\/|.*[?&]v=)|youtu\.be\/|youtube\.com\/)([a-zA-Z0-9_-]{11})/;
     const resultadoMatch = urlCrua.match(regexYoutube);
 
     const idVideoPuro = resultadoMatch
       ? resultadoMatch[1]
       : urlCrua.replace(/[^a-zA-Z0-9_-]/g, '').slice(-11);
 
-    // const urlFinal = `https://youtube.com{idVideoPuro.trim()}?enablejsapi=1`;
-    const urlFinal = `https://youtube.com/embed/${idVideoPuro.trim()}?enablejsapi=1`;
+    if (!idVideoPuro) {
+      return '';
+    }
+
+    const dominio = 'youtube.com';
+    return `https://${dominio}/embed/${idVideoPuro.trim()}?enablejsapi=1`;
+  }
+
+  async criarAula(data: { moduloId: number; titulo: string; descricao?: string; videoUrl?: string; ordem: number }) {
+    const urlFinal = this.normalizarVideoUrlOpcional(data.videoUrl);
 
     return this.prisma.aula.create({
       data: {
@@ -147,7 +168,17 @@ export class TreinamentoService {
     });
   }
 
-  async atualizarCurso(id: number, data: { titulo?: string; descricao?: string; carga_horaria?: number; obrigatorio?: boolean }) {
+  async atualizarCurso(
+    id: number,
+    data: {
+      titulo?: string;
+      descricao?: string;
+      carga_horaria?: number;
+      obrigatorio?: boolean;
+      certificado?: boolean;
+      exige_avaliacao?: boolean;
+    },
+  ) {
     return this.prisma.treinamento.update({
       where: { id: Number(id) },
       data: {
@@ -155,6 +186,8 @@ export class TreinamentoService {
         ...(data.descricao !== undefined ? { descricao: data.descricao } : {}),
         ...(data.carga_horaria !== undefined ? { carga_horaria: Number(data.carga_horaria) } : {}),
         ...(data.obrigatorio !== undefined ? { obrigatorio: Boolean(data.obrigatorio) } : {}),
+        ...(data.certificado !== undefined ? { certificado: Boolean(data.certificado) } : {}),
+        ...(data.exige_avaliacao !== undefined ? { exige_avaliacao: Boolean(data.exige_avaliacao) } : {}),
       },
     });
   }
@@ -222,17 +255,10 @@ export class TreinamentoService {
   }
 
   async atualizarAula(id: number, data: { titulo?: string; descricao?: string; videoUrl?: string; ordem?: number }) {
-    let urlFinal: string | undefined = undefined;
-    if (data.videoUrl !== undefined) {
-      const urlCrua = String(data.videoUrl).trim();
-      const regexYoutube = /(?:youtube\.com\/(?:[^\/]+\/.+\/|(?:v|e(?:mbed)?)\/|.*[?&]v=)|youtu\.be\/|youtube\.com\/)([a-zA-Z0-9_-]{11})/;
-      const resultadoMatch = urlCrua.match(regexYoutube);
-      const idVideoPuro = resultadoMatch
-        ? resultadoMatch[1]
-        : urlCrua.replace(/[^a-zA-Z0-9_-]/g, '').slice(-11);
-
-      urlFinal = `https://youtube.com/embed/${idVideoPuro.trim()}?enablejsapi=1`;
-    }
+    const urlFinal =
+      data.videoUrl !== undefined
+        ? this.normalizarVideoUrlOpcional(data.videoUrl)
+        : undefined;
 
     return this.prisma.aula.update({
       where: { id: Number(id) },
@@ -296,7 +322,6 @@ export class TreinamentoService {
     });
   }
 
-
   async vincularPublico(data: {
     treinamentoId: number;
     tipo: 'EMPRESA' | 'UNIDADE' | 'DEPARTAMENTO' | 'CARGO' | 'USUARIO';
@@ -314,7 +339,6 @@ export class TreinamentoService {
       where: { id: Number(data.treinamentoId) },
       select: { ativo: true }
     });
-
 
     if (treinamento && treinamento.ativo) {
       const queryFiltroUser: any = { ativo: true };
@@ -449,13 +473,14 @@ export class TreinamentoService {
         statusCiclo = 'AJUSTES_SOLICITADOS';
       }
 
-
       return {
         id: c.id,
         titulo: c.titulo,
         descricao: c.descricao || '',
         carga_horaria: c.carga_horaria,
         obrigatorio: c.obrigatorio,
+        certificado: c.certificado,
+        exige_avaliacao: c.exige_avaliacao,
         ativo: c.ativo,
         criado_por_id: c.criado_por_id,
         status_homologacao: c.status_homologacao,
@@ -532,10 +557,26 @@ export class TreinamentoService {
   async enviarParaCuradoria(treinamentoId: number, usuarioId: number) {
     const curso = await this.prisma.treinamento.findUnique({
       where: { id: Number(treinamentoId) },
+      include: {
+        modulos: {
+          include: {
+            aulas: {
+              select: { id: true },
+            },
+          },
+        },
+      },
     });
 
     if (!curso) {
       throw new NotFoundException('Treinamento não localizado para envio à curadoria.');
+    }
+
+    const aulas = curso.modulos.flatMap((m) => m.aulas);
+    if (aulas.length === 0) {
+      throw new BadRequestException(
+        'Adicione pelo menos uma unidade (videoaula ou material de apoio) antes de enviar para a Curadoria.',
+      );
     }
 
     let colunaRevisao = await this.prisma.kanbanColuna.findFirst({
@@ -602,7 +643,6 @@ export class TreinamentoService {
       message: 'Treinamento enviado para homologação da Curadoria! Ele ficará visível aos colaboradores após aprovação.',
     };
   }
-
 
   async devolverParaAjustes(treinamentoId: number, parecer: string, curadorId: number) {
     if (!parecer || parecer.trim().length < 5) {
@@ -847,7 +887,6 @@ export class TreinamentoService {
     };
   }
 
-
   async obterMetricasPainel() {
     const totalTreinamentos = await this.prisma.treinamento.count({ where: { ativo: true } });
     const totalUsuarios = await this.prisma.user.count();
@@ -860,10 +899,10 @@ export class TreinamentoService {
       where: { ativo: true },
       select: {
         titulo: true,
-        _count: { select: { matriculas: true } }
+        _count: { select: { matriculas: true } },
       },
       orderBy: { matriculas: { _count: 'desc' } },
-      take: 5
+      take: 5,
     });
 
     const totalMatriculasValidas = matriculasConcluidas + matriculasEmAndamento + matriculasReprovadas;
@@ -872,16 +911,16 @@ export class TreinamentoService {
       cards: {
         totalTreinamentos,
         totalUsuarios,
-        taxaConformidadeGeral: totalMatriculasValidas > 0 ? Math.round((matriculasConcluidas / totalMatriculasValidas) * 100) : 0
+        taxaConformidadeGeral: totalMatriculasValidas > 0 ? Math.round((matriculasConcluidas / totalMatriculasValidas) * 100) : 0,
       },
       graficoPizza: {
         dados: [matriculasConcluidas, matriculasEmAndamento, matriculasReprovadas],
-        labels: ['Concluintes', 'Em Andamento', 'Reprovados']
+        labels: ['Concluintes', 'Em Andamento', 'Reprovados'],
       },
       graficoBarras: {
-        labels: rankingsCursos.map(c => c.titulo),
-        dados: rankingsCursos.map(c => c._count.matriculas)
-      }
+        labels: rankingsCursos.map((c) => c.titulo),
+        dados: rankingsCursos.map((c) => c._count.matriculas),
+      },
     };
   }
 
@@ -897,19 +936,19 @@ export class TreinamentoService {
       where: { ativo: true },
       select: {
         titulo: true,
-        _count: { select: { matriculas: true } }
+        _count: { select: { matriculas: true } },
       },
       orderBy: { matriculas: { _count: 'desc' } },
-      take: 5
+      take: 5,
     });
 
     const matriculasAnoCorrente = await this.prisma.matricula.findMany({
-      select: { iniciado_em: true }
+      select: { iniciado_em: true },
     });
 
     const contagemPorMes = Array(12).fill(0);
 
-    matriculasAnoCorrente.forEach(mat => {
+    matriculasAnoCorrente.forEach((mat) => {
       if (mat.iniciado_em) {
         const mes = new Date(mat.iniciado_em).getMonth();
         if (mes >= 0 && mes <= 11) {
@@ -933,22 +972,22 @@ export class TreinamentoService {
       }
     }
 
-    const todasMatriculas = await this.prisma.matricula.findMany({
-      include: { user: true }
-    }) as any[];
+    const todasMatriculas = (await this.prisma.matricula.findMany({
+      include: { user: true },
+    })) as any[];
 
     const hospitaisFuabc = [
       { id: 2000000000000001, nome: 'Hospital Mário Covas (PS)', concluidos: 0, total: 0 },
       { id: 2000000000000002, nome: 'CHM Santo André (UTI)', concluidos: 0, total: 0 },
-      { id: 2000000000000099, nome: 'Fundação ABC - Ambulatório', concluidos: 0, total: 0 }
+      { id: 2000000000000099, nome: 'Fundação ABC - Ambulatório', concluidos: 0, total: 0 },
     ];
 
-    todasMatriculas.forEach(mat => {
+    todasMatriculas.forEach((mat) => {
       const funcionario = mat.user;
       if (funcionario) {
         const unidadeId = funcionario.unidade_id;
         if (unidadeId) {
-          const hospital = hospitaisFuabc.find(h => h.id === Number(unidadeId));
+          const hospital = hospitaisFuabc.find((h) => h.id === Number(unidadeId));
           if (hospital) {
             hospital.total++;
             if (mat.status === 'CONCLUIDO' && Number(mat.progresso) === 100) {
@@ -959,7 +998,7 @@ export class TreinamentoService {
       }
     });
 
-    const valoresConformidade = hospitaisFuabc.map(h => h.total > 0 ? Math.round((h.concluidos / h.total) * 100) : 0);
+    const valoresConformidade = hospitaisFuabc.map((h) => (h.total > 0 ? Math.round((h.concluidos / h.total) * 100) : 0));
     const totalMatriculasGerais = matriculasConcluidas + matriculasEmAndamento + matriculasReprovadas;
     const taxaConformidadeGeral = totalMatriculasGerais > 0 ? Math.round((matriculasConcluidas / totalMatriculasGerais) * 100) : 0;
 
@@ -967,21 +1006,21 @@ export class TreinamentoService {
       cards: { totalTreinamentos, totalUsuarios, taxaConformidadeGeral: `${taxaConformidadeGeral}%` },
       graficoPizza: {
         dados: [matriculasConcluidas, matriculasEmAndamento, matriculasReprovadas],
-        labels: ['Concluídos', 'Em Andamento', 'Reprovados']
+        labels: ['Concluídos', 'Em Andamento', 'Reprovados'],
       },
-      graficoBarras: { labels: rankingsCursos.map(c => c.titulo), dados: rankingsCursos.map(c => c._count.matriculas) },
+      graficoBarras: { labels: rankingsCursos.map((c) => c.titulo), dados: rankingsCursos.map((c) => c._count.matriculas) },
       graficoLinhaMatriculas: dadosHistoricoAcumulado,
       graficoBarrasUnidades: {
-        labels: hospitaisFuabc.map(h => h.nome),
-        valores: valoresConformidade
-      }
+        labels: hospitaisFuabc.map((h) => h.nome),
+        valores: valoresConformidade,
+      },
     };
   }
 
   async obterDadosGamificacao(usuarioId: number) {
     const rankingGeral = await this.prisma.user.findMany({
       select: { id: true, name: true },
-      take: 5
+      take: 5,
     });
 
     const rankingFormatado = await Promise.all(
@@ -990,9 +1029,9 @@ export class TreinamentoService {
         return {
           nome: u.name || 'Usuário Sem Nome',
           pontuacao: contagemRespostas * 10,
-          isMe: u.id === usuarioId
+          isMe: u.id === usuarioId,
         };
-      })
+      }),
     );
 
     rankingFormatado.sort((a, b) => b.pontuacao - a.pontuacao);
@@ -1002,7 +1041,7 @@ export class TreinamentoService {
     const medalhas = [
       { id: 'ouro', titulo: 'Gênio da Conformidade', desc: 'Participou e respondeu avaliações com sucesso', icone: 'workspace_premium', cor: '#ffd700', conquistada: totalSuasRespostas >= 5 },
       { id: 'prata', titulo: 'Aprovado de Primeira', desc: 'Respondeu ao seu primeiro quiz no AVA Fuabc', icone: 'military_tech', cor: '#c0c0c0', conquistada: totalSuasRespostas > 0 },
-      { id: 'bronze', titulo: 'Primeiro Passo', desc: 'Concluiu o primeiro curso na plataforma', icone: 'emoji_events', cor: '#cd7f32', conquistada: suasMatriculas.some(m => m.progresso === 100) }
+      { id: 'bronze', titulo: 'Primeiro Passo', desc: 'Concluiu o primeiro curso na plataforma', icone: 'emoji_events', cor: '#cd7f32', conquistada: suasMatriculas.some((m) => m.progresso === 100) },
     ];
 
     return { ranking: rankingFormatado, medalhas };
@@ -1056,5 +1095,4 @@ export class TreinamentoService {
       })),
     };
   }
-
 }

@@ -105,19 +105,28 @@ export class PerfilComponent implements OnInit, AfterViewInit {
 
           let progressoReal = 0;
           let notaReal: number | null = null;
+          let statusReal = '';
 
           if (m) {
             progressoReal = m.progresso !== undefined && m.progresso !== null ? Number(m.progresso) : 0;
             notaReal = m.nota !== undefined && m.nota !== null ? Number(m.nota) : null;
+            statusReal = String(m.status || '');
           }
 
-          const isElegivel = progressoReal === 100 && notaReal !== null && notaReal >= 7;
+          const exigeAvaliacao = curso.exige_avaliacao !== false;
+          const emiteCertificado = curso.certificado !== false;
+          const concluidoSemProva = !exigeAvaliacao && (progressoReal >= 100 || statusReal === 'CONCLUIDO');
+          const aprovadoComProva = progressoReal === 100 && notaReal !== null && notaReal >= 7;
+          const isElegivel = emiteCertificado && (aprovadoComProva || concluidoSemProva);
 
           return {
             id: curso.id,
             titulo: curso.titulo,
             progresso: progressoReal,
             nota: notaReal,
+            status: statusReal,
+            exige_avaliacao: exigeAvaliacao,
+            certificado: emiteCertificado,
             elegivel: isElegivel
           };
         });
@@ -136,6 +145,7 @@ export class PerfilComponent implements OnInit, AfterViewInit {
       }
     });
   }
+
 
   carregarDadosPerfilReal(): void {
     this.http.get<any>(`${this.apiUrl}/user/perfil/me`, { headers: this.getHeaders() }).subscribe({

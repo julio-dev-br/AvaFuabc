@@ -169,7 +169,15 @@ export class AdminDashboardComponent implements OnInit {
   idModuloCriado: number | null = null;
   idAulaCriada: number | null = null;
 
-  curso = { titulo: '', descricao: '', cargaHoraria: 4, obrigatorio: false };
+  curso = {
+    titulo: '',
+    descricao: '',
+    cargaHoraria: 4,
+    obrigatorio: false,
+    exige_avaliacao: true,
+    certificado: true,
+  };
+
   modulo = { titulo: '', ordem: 1 };
   aula = { titulo: '', descricao: '', videoUrl: '', ordem: 1 };
 
@@ -189,7 +197,6 @@ export class AdminDashboardComponent implements OnInit {
   editandoModuloExistente = false;
   editandoAulaExistente = false;
   indiceQuestaoEmEdicao: number | null = null;
-
 
   filtroTextoAdmin: string = '';
   paginaAtualAdmin: number = 1;
@@ -487,9 +494,11 @@ export class AdminDashboardComponent implements OnInit {
     return urlCrua;
   }
 
-  salvarAula(): void {
-    if (!this.aula.titulo.trim() || !this.aula.videoUrl.trim() || !this.idModuloCriado) return;
-    const urlPadronizada = this.formatarLinkYouTube(this.aula.videoUrl);
+
+   salvarAula(): void {
+    if (!this.aula.titulo.trim() || !this.idModuloCriado) return;
+    const urlLimpa = (this.aula.videoUrl || '').trim();
+    const urlPadronizada = urlLimpa ? this.formatarLinkYouTube(urlLimpa) : '';
 
     if (this.editandoAulaExistente && this.idAulaCriada) {
       this.treinamentoService
@@ -508,11 +517,11 @@ export class AdminDashboardComponent implements OnInit {
                 i === idx ? { ...item, ...aulaAtualizada } : item
               );
             }
-            this.alerts.sucesso('Videoaula atualizada com sucesso!');
+            this.alerts.sucesso('Unidade atualizada com sucesso!');
           },
           error: (err: HttpErrorResponse) => {
             this.tratarErro(err);
-            this.alerts.erro(err.error?.message || 'Erro ao atualizar a videoaula.');
+            this.alerts.erro(err.error?.message || 'Erro ao atualizar a unidade.');
           },
         });
       return;
@@ -538,17 +547,20 @@ export class AdminDashboardComponent implements OnInit {
           descricao: '',
           ordem: this.aulasDoModuloEdicao.length + 1,
         };
-        this.alerts.sucesso('Videoaula adicionada com sucesso na esteira do módulo!');
+        this.alerts.sucesso('Unidade adicionada com sucesso na esteira do módulo!');
       },
       error: (err: HttpErrorResponse) => {
         this.tratarErro(err);
-        this.alerts.erro(err.error?.message || 'Erro ao gravar a videoaula.');
+        this.alerts.erro(err.error?.message || 'Erro ao gravar a unidade.');
       },
     });
   }
 
+
   private chatDadosSub: any;
   private chatMensagemSub: any;
+
+  
 
   private obterIdTutorLogado(): number {
     try {
@@ -581,7 +593,15 @@ export class AdminDashboardComponent implements OnInit {
     this.editandoModuloExistente = false;
     this.editandoAulaExistente = false;
     this.indiceQuestaoEmEdicao = null;
-    this.curso = { titulo: '', descricao: '', cargaHoraria: 4, obrigatorio: false };
+    this.curso = {
+      titulo: '',
+      descricao: '',
+      cargaHoraria: 4,
+      obrigatorio: false,
+      exige_avaliacao: true,
+      certificado: true,
+    };
+
     this.modulo = { titulo: '', ordem: 1 };
     this.aula = { titulo: '', descricao: '', videoUrl: '', ordem: 1 };
     this.quizTitulo = '';
@@ -602,7 +622,10 @@ export class AdminDashboardComponent implements OnInit {
           descricao: cursoCompleto.descricao || '',
           cargaHoraria: Number(cursoCompleto.carga_horaria || 4),
           obrigatorio: Boolean(cursoCompleto.obrigatorio),
+          exige_avaliacao: cursoCompleto.exige_avaliacao !== false,
+          certificado: cursoCompleto.certificado !== false,
         };
+
 
         this.modulosDoCursoEdicao = cursoCompleto.modulos || [];
         if (this.modulosDoCursoEdicao.length > 0) {
@@ -807,6 +830,8 @@ export class AdminDashboardComponent implements OnInit {
       descricao: this.curso.descricao,
       carga_horaria: this.curso.cargaHoraria,
       obrigatorio: this.curso.obrigatorio,
+      exige_avaliacao: this.curso.exige_avaliacao !== false,
+      certificado: this.curso.certificado !== false,
     };
 
     if (this.idCursoCriado) {
@@ -829,6 +854,7 @@ export class AdminDashboardComponent implements OnInit {
       error: (err: HttpErrorResponse) => this.tratarErro(err),
     });
   }
+
 
   salvarModulo(): void {
     if (!this.modulo.titulo.trim() || !this.idCursoCriado) return;
@@ -875,12 +901,20 @@ export class AdminDashboardComponent implements OnInit {
 
   irParaPassoAvaliacao(): void {
     if (!this.idAulaCriada && this.aulasDoModuloEdicao.length > 0) {
-      this.selecionarAulaParaEditar(this.aulasDoModuloEdicao);
+      this.selecionarAulaParaEditar(this.aulasDoModuloEdicao[0]);
     } else if (this.idAulaCriada && this.perguntasQuiz.length === 0) {
       this.carregarQuizDaAulaParaEdicao(this.idAulaCriada);
     }
+
+    if (this.curso.exige_avaliacao === false) {
+      this.passoAtual = 5;
+      this.carregarDadosOrigemProtheus();
+      return;
+    }
+
     this.passoAtual = 4;
   }
+
 
   adicionarQuestaoMemoria(): void {
     if (!this.novaQuestao.enunciado.trim() || !this.novaQuestao.respostaCorreta) return;
