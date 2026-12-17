@@ -26,23 +26,38 @@
 
                     <mat-form-field appearance="outline" style="width: 100%;" class="compact-form">
                         <mat-label>CPF</mat-label>
-                        <input matInput 
-                            type="text" 
-                            name="cpf" 
-                            [(ngModel)]="cpf" 
+                        <input matInput
+                            type="text"
+                            name="cpf"
+                            [(ngModel)]="cpf"
                             (input)="aplicarMascaraCpf($event)"
                             [disabled]="isLoading"
-                            placeholder="000.000.000-00" 
-                            maxlength="14" 
+                            placeholder="000.000.000-00"
+                            maxlength="14"
                             required>
                         <mat-icon matPrefix style="color: var(--text-muted); margin-right: 8px;">badge</mat-icon>
                     </mat-form-field>
 
                     <mat-form-field appearance="outline" style="width: 100%;" class="compact-form">
                         <mat-label>Senha</mat-label>
-                        <input matInput type="password" name="password" [(ngModel)]="password" [disabled]="isLoading"
-                            placeholder="Digite sua senha" required>
+                        <input matInput
+                            class="input-senha-custom"
+                            [type]="mostrarSenha ? 'text' : 'password'"
+                            name="password"
+                            [(ngModel)]="password"
+                            [disabled]="isLoading"
+                            placeholder="Digite sua senha"
+                            autocomplete="current-password"
+                            required>
                         <mat-icon matPrefix style="color: var(--text-muted); margin-right: 8px;">lock</mat-icon>
+                        <button type="button" mat-icon-button matSuffix
+                            (click)="mostrarSenha = !mostrarSenha"
+                            [disabled]="isLoading"
+                            [attr.aria-label]="mostrarSenha ? 'Ocultar senha' : 'Visualizar senha'"
+                            [attr.aria-pressed]="mostrarSenha"
+                            style="color: var(--text-muted); margin-right: 2px;">
+                            <mat-icon>{{ mostrarSenha ? 'visibility_off' : 'visibility' }}</mat-icon>
+                        </button>
                     </mat-form-field>
 
                     <div style="margin-top: 8px; display: flex; flex-direction: column; gap: 16px; width: 100%;">

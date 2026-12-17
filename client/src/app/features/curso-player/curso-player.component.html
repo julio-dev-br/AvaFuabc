@@ -146,6 +146,7 @@
       <div
         style="margin-bottom: 32px; border-top: 1px solid var(--border-color); padding-top: 24px; display: flex; gap: 12px; flex-wrap: wrap; width: 100%; box-sizing: border-box;">
 
+        @if (curso?.exige_avaliacao !== false) {
         <button mat-raised-button [routerLink]="['/dashboard/quiz/aula', aulaAtiva?.id]"
           [disabled]="aulaAtiva?.video_url?.trim() ? (aulaAtiva?.progresso_aulas?.[0]?.percentual || 0) < 100 : false"
           [style.backgroundColor]="aulaAtiva?.video_url?.trim() && (aulaAtiva?.progresso_aulas?.[0]?.percentual || 0) < 100 ? 'var(--bg-subtle)' : '#ff9800'"
@@ -153,14 +154,18 @@
           [style.border]="aulaAtiva?.video_url?.trim() && (aulaAtiva?.progresso_aulas?.[0]?.percentual || 0) < 100 ? '1px solid var(--border-color)' : 'none'"
           style="padding: 0 20px; font-size: 14px; font-weight: 600; height: 40px; cursor: pointer; border-radius: 6px; display: inline-flex; align-items: center; justify-content: center; min-width: 160px; flex: 1; max-width: 240px; transition: all 0.3s;">
           <mat-icon style="margin-right: 8px; font-size: 20px; width: 20px; height: 20px;">assignment</mat-icon>
-          {{ aulaAtiva?.video_url?.trim() ? 'Fazer Avaliação' : 'Avaliação (Opcional)' }}
+          {{ aulaAtiva?.video_url?.trim() ? 'Fazer Avaliação' : 'Fazer Avaliação' }}
         </button>
+        }
 
+        @if (curso?.habilitar_forum !== false) {
         <button mat-raised-button [routerLink]="['/dashboard/forum/aula', aulaAtiva?.id]"
           style="background-color: var(--brand-primary); color: #ffffff; padding: 0 20px; font-size: 14px; font-weight: 600; height: 40px; border: none; cursor: pointer; border-radius: 6px; display: inline-flex; align-items: center; justify-content: center; min-width: 160px; flex: 1; max-width: 240px;">
           <mat-icon style="margin-right: 8px; font-size: 20px; width: 20px; height: 20px;">chat</mat-icon>
           Fórum de Dúvidas
         </button>
+        }
+
 
         <button mat-stroked-button type="button" (click)="abrirPesquisaReacao()"
           [style.borderColor]="pesquisaReacaoRespondida ? '#10b981' : '#f59e0b'"
@@ -268,7 +273,7 @@
   </div>
 </div>
 }
-
+@if (curso?.habilitar_chat !== false) {
 <div class="aluno-chat-wrapper">
   <button mat-fab color="primary" class="btn-chat-flutuante" (click)="alternarJanelaChat()">
     <mat-icon>{{ chatAberto ? 'close' : 'headset_mic' }}</mat-icon>
@@ -312,3 +317,4 @@
   </mat-card>
   }
 </div>
+}

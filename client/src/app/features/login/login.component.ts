@@ -37,6 +37,8 @@ export class LoginComponent {
   private router = inject(Router);
   private alerts = inject(AlertsService);
 
+  mostrarSenha = false;
+
   cpf = '';
   password = '';
   isLoading = false;

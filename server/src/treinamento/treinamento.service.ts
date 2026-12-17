@@ -69,6 +69,8 @@ export class TreinamentoService {
       obrigatorio: boolean;
       certificado?: boolean;
       exige_avaliacao?: boolean;
+      habilitar_chat?: boolean;
+      habilitar_forum?: boolean;
     },
     usuarioId?: number,
   ) {
@@ -83,6 +85,8 @@ export class TreinamentoService {
         criado_por_id: usuarioId ? Number(usuarioId) : null,
         certificado: data.certificado !== undefined ? Boolean(data.certificado) : true,
         exige_avaliacao: data.exige_avaliacao !== undefined ? Boolean(data.exige_avaliacao) : true,
+        habilitar_chat: data.habilitar_chat !== undefined ? Boolean(data.habilitar_chat) : true,
+        habilitar_forum: data.habilitar_forum !== undefined ? Boolean(data.habilitar_forum) : true,
       },
     });
 
@@ -121,6 +125,7 @@ export class TreinamentoService {
 
     return novoCurso;
   }
+
 
   async criarModulo(data: { treinamentoId: number; titulo: string; ordem: number }) {
     return this.prisma.modulo.create({
@@ -177,6 +182,8 @@ export class TreinamentoService {
       obrigatorio?: boolean;
       certificado?: boolean;
       exige_avaliacao?: boolean;
+      habilitar_chat?: boolean;
+      habilitar_forum?: boolean;
     },
   ) {
     return this.prisma.treinamento.update({
@@ -188,9 +195,12 @@ export class TreinamentoService {
         ...(data.obrigatorio !== undefined ? { obrigatorio: Boolean(data.obrigatorio) } : {}),
         ...(data.certificado !== undefined ? { certificado: Boolean(data.certificado) } : {}),
         ...(data.exige_avaliacao !== undefined ? { exige_avaliacao: Boolean(data.exige_avaliacao) } : {}),
+        ...(data.habilitar_chat !== undefined ? { habilitar_chat: Boolean(data.habilitar_chat) } : {}),
+        ...(data.habilitar_forum !== undefined ? { habilitar_forum: Boolean(data.habilitar_forum) } : {}),
       },
     });
   }
+
 
   async atualizarModulo(id: number, data: { titulo?: string; ordem?: number }) {
     return this.prisma.modulo.update({
@@ -481,6 +491,8 @@ export class TreinamentoService {
         obrigatorio: c.obrigatorio,
         certificado: c.certificado,
         exige_avaliacao: c.exige_avaliacao,
+        habilitar_chat: c.habilitar_chat,
+        habilitar_forum: c.habilitar_forum,
         ativo: c.ativo,
         criado_por_id: c.criado_por_id,
         status_homologacao: c.status_homologacao,
@@ -490,7 +502,6 @@ export class TreinamentoService {
       };
     });
   }
-
 
   async listarProjetosAdmin() {
     const projetos = await this.prisma.treinamento.findMany({

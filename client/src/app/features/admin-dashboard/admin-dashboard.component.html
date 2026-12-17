@@ -150,16 +150,6 @@
       }
     </div>
     @if (passoAtual === 0) {
-    @if (!isLoadingCursos && listaCursosGerencial && listaCursosGerencial.length > 0) {
-    <div style="width: 100%; max-width: 460px; padding: 0 4px;">
-      <mat-form-field appearance="outline" style="width: 100%;" class="compact-form">
-        <mat-label>Pesquisar no catálogo pelo título...</mat-label>
-        <input matInput [(ngModel)]="filtroTextoAdmin" (input)="paginaAtualAdmin = 1"
-          placeholder="Ex: Integração, NR-10, Bloco Cirúrgico...">
-        <mat-icon matPrefix style="color: #64748b; margin-right: 8px;">search</mat-icon>
-      </mat-form-field>
-    </div>
-    }
     @if (isLoadingCursos) {
     <div
       style="text-align: center; padding: 48px; color: #64748b; background: var(--bg-card); border-radius: 12px; border: 1px solid var(--border-color); font-weight: 500;">
@@ -170,29 +160,44 @@
     @if (!isLoadingCursos && !cursoSelecionadoParaGerenciar && listaCursosGerencial && listaCursosGerencial.length > 0)
     {
     <div style="width: 100%;">
-      <!-- Barra de Controle Cards / Lista -->
+      <!-- Barra Unificada: Contador + Busca Integrada + Seletor Cards / Lista -->
       <div
         style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; margin-bottom: 16px; padding: 10px 16px; background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 10px;">
         <span style="font-size: 13px; font-weight: 600; color: var(--text-secondary);">
           Exibindo <strong style="color: var(--text-brand);">{{ cursosGerenciaisExibidos.length }}</strong> de
           <strong style="color: var(--text-primary);">{{ listaCursosGerencial.length }}</strong> treinamento(s)
         </span>
+
         <div
-          style="display: inline-flex; align-items: center; background: var(--bg-subtle); padding: 4px; border-radius: 8px; border: 1px solid var(--border-color); gap: 4px;">
-          <button type="button" (click)="alterarModoVisualizacaoCatalogo('cards')"
-            [style.background-color]="modoVisualizacaoCatalogo === 'cards' ? 'var(--brand-primary)' : 'transparent'"
-            [style.color]="modoVisualizacaoCatalogo === 'cards' ? '#ffffff' : 'var(--text-muted)'"
-            style="border: none; border-radius: 6px; padding: 6px 12px; font-size: 12px; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 6px;">
-            <mat-icon style="font-size: 18px; width: 18px; height: 18px;">grid_view</mat-icon> Cards
-          </button>
-          <button type="button" (click)="alterarModoVisualizacaoCatalogo('lista')"
-            [style.background-color]="modoVisualizacaoCatalogo === 'lista' ? 'var(--brand-primary)' : 'transparent'"
-            [style.color]="modoVisualizacaoCatalogo === 'lista' ? '#ffffff' : 'var(--text-muted)'"
-            style="border: none; border-radius: 6px; padding: 6px 12px; font-size: 12px; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 6px;">
-            <mat-icon style="font-size: 18px; width: 18px; height: 18px;">view_list</mat-icon> Lista
-          </button>
+          style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap; flex: 1; justify-content: flex-end; min-width: 260px;">
+          <div style="position: relative; flex: 1; max-width: 320px; min-width: 200px;">
+            <mat-icon
+              style="position: absolute; left: 10px; top: 50%; transform: translateY(-50%); font-size: 18px; width: 18px; height: 18px; color: var(--text-muted);">
+              search
+            </mat-icon>
+            <input type="text" [(ngModel)]="filtroTextoAdmin" (input)="paginaAtualAdmin = 1"
+              placeholder="Pesquisar no catálogo pelo título..."
+              style="width: 100%; height: 36px; padding: 0 12px 0 34px; border-radius: 8px; border: 1px solid var(--border-color); background: var(--bg-subtle); color: var(--text-primary); font-size: 13px; box-sizing: border-box; outline: none;">
+          </div>
+
+          <div
+            style="display: inline-flex; align-items: center; background: var(--bg-subtle); padding: 4px; border-radius: 8px; border: 1px solid var(--border-color); gap: 4px;">
+            <button type="button" (click)="alterarModoVisualizacaoCatalogo('cards')"
+              [style.background-color]="modoVisualizacaoCatalogo === 'cards' ? 'var(--brand-primary)' : 'transparent'"
+              [style.color]="modoVisualizacaoCatalogo === 'cards' ? '#ffffff' : 'var(--text-muted)'"
+              style="border: none; border-radius: 6px; padding: 6px 12px; font-size: 12px; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 6px;">
+              <mat-icon style="font-size: 18px; width: 18px; height: 18px;">grid_view</mat-icon> Cards
+            </button>
+            <button type="button" (click)="alterarModoVisualizacaoCatalogo('lista')"
+              [style.background-color]="modoVisualizacaoCatalogo === 'lista' ? 'var(--brand-primary)' : 'transparent'"
+              [style.color]="modoVisualizacaoCatalogo === 'lista' ? '#ffffff' : 'var(--text-muted)'"
+              style="border: none; border-radius: 6px; padding: 6px 12px; font-size: 12px; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 6px;">
+              <mat-icon style="font-size: 18px; width: 18px; height: 18px;">view_list</mat-icon> Lista
+            </button>
+          </div>
         </div>
       </div>
+
 
       @if (modoVisualizacaoCatalogo === 'cards') {
       <div
@@ -273,59 +278,63 @@
 
 
           <mat-card-actions
-            style="padding: 12px 16px; border-top: 1px solid var(--border-color); display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; width: 100%; box-sizing: border-box;">
-            @if (podeGerenciarCurso(curso)) {
-            <button mat-stroked-button
-              style="color: var(--text-brand); border-color: var(--text-brand); font-size: 12px; height: 34px; padding: 0 10px;"
-              (click)="abrirModalMateriais(curso.id, curso.titulo)">
+            style="padding: 10px 14px; border-top: 1px solid var(--border-color); display: flex; justify-content: space-between; align-items: center; gap: 8px; width: 100%; box-sizing: border-box;">
+            @if (curso?.statusCiclo === 'EM_HOMOLOGACAO' && podePublicarCurso()) {
+            <button mat-flat-button
+              style="background-color: #f59e0b !important; color: #ffffff; font-size: 12px; height: 32px; padding: 0 12px; border-radius: 5px; font-weight: 700; flex: 1;"
+              [routerLink]="['/admin/homologar', curso.id]">
               <mat-icon
-                style="margin-right: 4px; font-size: 18px; width: 18px; height: 18px; display: inline-flex; align-items: center; justify-content: center;">attach_file</mat-icon>
-              Materiais
+                style="margin-right: 4px; font-size: 17px; width: 17px; height: 17px; display: inline-flex; align-items: center; justify-content: center;">fact_check</mat-icon>
+              Analisar &amp; Homologar
             </button>
+            } @else if (podeGerenciarCurso(curso)) {
+            <button mat-flat-button
+              style="background-color: var(--brand-primary) !important; color: #ffffff; font-size: 12px; height: 32px; padding: 0 12px; border-radius: 5px; font-weight: 600; flex: 1;"
+              (click)="selecionarCursoParaGerenciar(curso)">
+              <mat-icon
+                style="margin-right: 4px; font-size: 17px; width: 17px; height: 17px; display: inline-flex; align-items: center; justify-content: center;">settings</mat-icon>
+              Gerenciar
+            </button>
+            } @else {
+            <span></span>
             }
-
-            <div style="display: inline-flex; align-items: center; gap: 6px; flex-wrap: wrap;">
-              @if (curso?.statusCiclo === 'EM_HOMOLOGACAO' && podePublicarCurso()) {
-              <button mat-flat-button
-                style="background-color: #f59e0b !important; color: #ffffff; font-size: 12px; height: 34px; padding: 0 12px; border-radius: 4px; font-weight: 700;"
-                [routerLink]="['/admin/homologar', curso.id]">
-                <mat-icon
-                  style="margin-right: 4px; font-size: 18px; width: 18px; height: 18px; display: inline-flex; align-items: center; justify-content: center;">fact_check</mat-icon>
-                Analisar & Homologar
-              </button>
-              }
-
+            @if (podeGerenciarCurso(curso) || podeExcluirRascunho(curso) || podeSuspenderCurso(curso)) {
+            <mat-menu #menuAcoesCard="matMenu">
               @if (podeGerenciarCurso(curso)) {
-              <button mat-flat-button
-                style="background-color: var(--brand-primary) !important; color: #ffffff; font-size: 12px; height: 34px; padding: 0 12px; border-radius: 4px; font-weight: 600;"
-                (click)="selecionarCursoParaGerenciar(curso)">
-                <mat-icon
-                  style="margin-right: 4px; font-size: 18px; width: 18px; height: 18px; display: inline-flex; align-items: center; justify-content: center;">settings</mat-icon>
-                Gerenciar
-              </button>
-              }
-
-              @if (podeExcluirRascunho(curso)) {
-              <button type="button"
-                style="background: rgba(239, 68, 68, 0.12); border: 1px solid rgba(239, 68, 68, 0.35); color: #ef4444; border-radius: 4px; width: 34px; height: 34px; padding: 0; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;"
-                title="Excluir rascunho" (click)="confirmarExclusaoRascunho(curso)">
-                <mat-icon
-                  style="font-size: 19px; width: 19px; height: 19px; line-height: 19px;">delete_outline</mat-icon>
+              <button mat-menu-item (click)="abrirModalMateriais(curso.id, curso.titulo)">
+                <mat-icon style="color: var(--text-brand);">attach_file</mat-icon>
+                <span>Materiais</span>
               </button>
               }
 
               @if (podeSuspenderCurso(curso)) {
-              <button type="button"
-                style="background: rgba(245, 158, 11, 0.14); border: 1px solid rgba(245, 158, 11, 0.45); color: #d97706; border-radius: 4px; height: 34px; padding: 0 10px; font-size: 12px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 4px; flex-shrink: 0;"
-                title="Suspender publicação por Compliance (Exclusivo MASTER)" (click)="confirmarSuspensaoCurso(curso)">
-                <mat-icon style="font-size: 17px; width: 17px; height: 17px;">block</mat-icon>
-                Suspender
+              <button mat-menu-item (click)="confirmarSuspensaoCurso(curso)">
+                <mat-icon style="color: #d97706;">block</mat-icon>
+                <span style="color: #d97706;">Suspender</span>
               </button>
               }
 
+              @if (podeExcluirRascunho(curso)) {
+              <button mat-menu-item (click)="confirmarExclusaoRascunho(curso)">
+                <mat-icon style="color: #ef4444;">delete_outline</mat-icon>
+                <span style="color: #ef4444;">Excluir rascunho</span>
+              </button>
+              }
+            </mat-menu>
 
-            </div>
+
+
+            <button type="button" mat-stroked-button [matMenuTriggerFor]="menuAcoesCard"
+              style="height: 32px; padding: 0 10px; font-size: 12px; font-weight: 600; color: var(--text-brand); border-color: var(--text-brand); border-radius: 5px; display: inline-flex; align-items: center; gap: 2px; flex-shrink: 0;">
+              <span>Ações</span>
+              <mat-icon style="font-size: 18px; width: 18px; height: 18px; margin: 0;">arrow_drop_down</mat-icon>
+            </button>
+            }
           </mat-card-actions>
+
+
+
+
         </mat-card>
         }
       </div>
@@ -420,51 +429,52 @@
               </td>
               <td style="padding: 14px 16px; text-align: right; white-space: nowrap;">
                 <div style="display: inline-flex; align-items: center; gap: 8px;">
-                  @if (podeGerenciarCurso(curso)) {
-                  <button mat-stroked-button
-                    style="color: var(--text-brand); border-color: var(--text-brand); font-size: 12px; height: 32px; padding: 0 10px;"
-                    (click)="abrirModalMateriais(curso.id, curso.titulo)">
-                    <mat-icon
-                      style="margin-right: 4px; font-size: 16px; width: 16px; height: 16px;">attach_file</mat-icon>
-                    Materiais
-                  </button>
-                  }
-
                   @if (curso?.statusCiclo === 'EM_HOMOLOGACAO' && podePublicarCurso()) {
                   <button mat-flat-button
-                    style="background-color: #f59e0b !important; color: #ffffff; font-size: 12px; height: 34px; padding: 0 12px; border-radius: 4px; font-weight: 700;"
+                    style="background-color: #f59e0b !important; color: #ffffff; font-size: 12px; height: 32px; padding: 0 12px; border-radius: 5px; font-weight: 700;"
                     [routerLink]="['/admin/homologar', curso.id]">
                     <mat-icon
-                      style="margin-right: 4px; font-size: 18px; width: 18px; height: 18px; display: inline-flex; align-items: center; justify-content: center;">fact_check</mat-icon>
-                    Analisar & Homologar
+                      style="margin-right: 4px; font-size: 17px; width: 17px; height: 17px; display: inline-flex; align-items: center; justify-content: center;">fact_check</mat-icon>
+                    Analisar &amp; Homologar
                   </button>
-                  }
-
-                  @if (podeGerenciarCurso(curso)) {
+                  } @else if (podeGerenciarCurso(curso)) {
                   <button mat-flat-button
-                    style="background-color: var(--brand-primary) !important; color: #ffffff; font-size: 12px; height: 32px; padding: 0 12px; border-radius: 4px; font-weight: 600;"
+                    style="background-color: var(--brand-primary) !important; color: #ffffff; font-size: 12px; height: 32px; padding: 0 12px; border-radius: 5px; font-weight: 600;"
                     (click)="selecionarCursoParaGerenciar(curso)">
-                    <mat-icon style="margin-right: 4px; font-size: 16px; width: 16px; height: 16px;">settings</mat-icon>
+                    <mat-icon
+                      style="margin-right: 4px; font-size: 16px; width: 16px; height: 16px; display: inline-flex; align-items: center; justify-content: center;">settings</mat-icon>
                     Gerenciar
                   </button>
                   }
 
-                  @if (podeExcluirRascunho(curso)) {
-                  <button type="button"
-                    style="background: rgba(239, 68, 68, 0.12); border: 1px solid rgba(239, 68, 68, 0.35); color: #ef4444; border-radius: 4px; width: 32px; height: 32px; padding: 0; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;"
-                    title="Excluir rascunho" (click)="confirmarExclusaoRascunho(curso)">
-                    <mat-icon
-                      style="font-size: 18px; width: 18px; height: 18px; line-height: 18px;">delete_outline</mat-icon>
-                  </button>
-                  }
+                  @if (podeGerenciarCurso(curso) || podeExcluirRascunho(curso) || podeSuspenderCurso(curso)) {
+                  <mat-menu #menuAcoesLista="matMenu">
+                    @if (podeGerenciarCurso(curso)) {
+                    <button mat-menu-item (click)="abrirModalMateriais(curso.id, curso.titulo)">
+                      <mat-icon style="color: var(--text-brand);">attach_file</mat-icon>
+                      <span>Materiais</span>
+                    </button>
+                    }
 
-                  @if (podeSuspenderCurso(curso)) {
-                  <button type="button"
-                    style="background: rgba(245, 158, 11, 0.14); border: 1px solid rgba(245, 158, 11, 0.45); color: #d97706; border-radius: 4px; height: 34px; padding: 0 10px; font-size: 12px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 4px; flex-shrink: 0;"
-                    title="Suspender publicação por Compliance (Exclusivo MASTER)"
-                    (click)="confirmarSuspensaoCurso(curso)">
-                    <mat-icon style="font-size: 17px; width: 17px; height: 17px;">block</mat-icon>
-                    Suspender
+                    @if (podeSuspenderCurso(curso)) {
+                    <button mat-menu-item (click)="confirmarSuspensaoCurso(curso)">
+                      <mat-icon style="color: #d97706;">block</mat-icon>
+                      <span style="color: #d97706;">Suspender</span>
+                    </button>
+                    }
+
+                    @if (podeExcluirRascunho(curso)) {
+                    <button mat-menu-item (click)="confirmarExclusaoRascunho(curso)">
+                      <mat-icon style="color: #ef4444;">delete_outline</mat-icon>
+                      <span style="color: #ef4444;">Excluir rascunho</span>
+                    </button>
+                    }
+                  </mat-menu>
+
+                  <button type="button" mat-stroked-button [matMenuTriggerFor]="menuAcoesLista"
+                    style="height: 32px; padding: 0 10px; font-size: 12px; font-weight: 600; color: var(--text-brand); border-color: var(--text-brand); border-radius: 5px; display: inline-flex; align-items: center; gap: 2px; flex-shrink: 0;">
+                    <span>Ações</span>
+                    <mat-icon style="font-size: 18px; width: 18px; height: 18px; margin: 0;">arrow_drop_down</mat-icon>
                   </button>
                   }
                 </div>
@@ -476,7 +486,6 @@
         </table>
       </div>
       }
-
 
 
       @if (totalPaginasAdmin > 1) {
@@ -604,8 +613,9 @@
         <div
           style="display: flex; gap: 16px; flex-wrap: wrap; align-items: center; background: var(--bg-subtle); padding: 14px 16px; border-radius: 8px; border: 1px solid var(--border-color);">
           <mat-form-field appearance="outline" style="width: 155px; margin-bottom: 0;" class="compact-form">
-            <mat-label>Carga Horária (h)</mat-label>
+            <mat-label>Carga Horária (h) </mat-label>
             <input matInput type="number" min="0.25" step="0.25" [(ngModel)]="curso.cargaHoraria">
+            <mat-hint>Equivale a {{ curso.cargaHoraria | cargaHoraria }}</mat-hint>
           </mat-form-field>
 
           <div style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap;">
@@ -636,6 +646,17 @@
               style="font-weight: 600; color: var(--text-primary);">
               Emitir Certificado ao concluir o treinamento
             </mat-checkbox>
+
+            <mat-checkbox [(ngModel)]="curso.habilitar_chat" color="primary"
+              style="font-weight: 600; color: var(--text-primary);">
+              Habilitar Central de Chat (Suporte com Tutor do RH)
+            </mat-checkbox>
+
+            <mat-checkbox [(ngModel)]="curso.habilitar_forum" color="primary"
+              style="font-weight: 600; color: var(--text-primary);">
+              Habilitar Fórum de Discussão / Dúvidas
+            </mat-checkbox>
+
           </div>
         </div>
 

@@ -913,3 +913,9 @@ body.dark-theme .mat-mdc-slide-toggle .mdc-switch:not(.mdc-switch--selected) .md
 body.dark-theme .mat-mdc-slide-toggle .mdc-switch:not(.mdc-switch--selected) .mdc-switch__handle::before {
   background-color: #94a3b8 !important;
 }
+
+.input-senha-custom::-ms-reveal,
+.input-senha-custom::-ms-clear {
+  display: none;
+}
+

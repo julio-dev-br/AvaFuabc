@@ -13,6 +13,7 @@ import { ThemeService } from '../../core/services/theme.service';
 import { ConfirmDialogComponent } from '../../core/components/confirm-dialog.component';
 import { PesquisaReacaoAdminComponent } from './pesquisa-reacao-admin/pesquisa-reacao-admin.component';
 import { TrilhasAdminComponent } from './components/trilhas-admin/trilhas-admin.component';
+import { CargaHorariaPipe } from '../../shared/pipes/carga-horaria.pipe';
 
 
 
@@ -33,6 +34,7 @@ import { MatRadioModule } from '@angular/material/radio';
 import { MatDialog, MatDialogModule } from '@angular/material/dialog';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { MatTooltipModule } from '@angular/material/tooltip';
+import { MatMenuModule } from '@angular/material/menu';
 
 // Componentes de Gráficos (Chart.js)
 import { BaseChartDirective } from 'ng2-charts';
@@ -61,6 +63,7 @@ Chart.register(...registerables);
     MatInputModule,
     MatButtonModule,
     MatSelectModule,
+    CargaHorariaPipe,
     MatCheckboxModule,
     MatIconModule,
     MatSnackBarModule,
@@ -73,6 +76,7 @@ Chart.register(...registerables);
     MatPaginatorModule,
     ComunicadosComponent,
     ProjetosKanbanComponent,
+    MatMenuModule,
     ModalMateriaisComponent,
     TrilhasAdminComponent,
     MatTooltipModule,
@@ -176,7 +180,10 @@ export class AdminDashboardComponent implements OnInit {
     obrigatorio: false,
     exige_avaliacao: true,
     certificado: true,
+    habilitar_chat: true,
+    habilitar_forum: true,
   };
+
 
   modulo = { titulo: '', ordem: 1 };
   aula = { titulo: '', descricao: '', videoUrl: '', ordem: 1 };
@@ -495,7 +502,7 @@ export class AdminDashboardComponent implements OnInit {
   }
 
 
-   salvarAula(): void {
+  salvarAula(): void {
     if (!this.aula.titulo.trim() || !this.idModuloCriado) return;
     const urlLimpa = (this.aula.videoUrl || '').trim();
     const urlPadronizada = urlLimpa ? this.formatarLinkYouTube(urlLimpa) : '';
@@ -560,7 +567,7 @@ export class AdminDashboardComponent implements OnInit {
   private chatDadosSub: any;
   private chatMensagemSub: any;
 
-  
+
 
   private obterIdTutorLogado(): number {
     try {
@@ -593,6 +600,7 @@ export class AdminDashboardComponent implements OnInit {
     this.editandoModuloExistente = false;
     this.editandoAulaExistente = false;
     this.indiceQuestaoEmEdicao = null;
+
     this.curso = {
       titulo: '',
       descricao: '',
@@ -600,6 +608,8 @@ export class AdminDashboardComponent implements OnInit {
       obrigatorio: false,
       exige_avaliacao: true,
       certificado: true,
+      habilitar_chat: true,
+      habilitar_forum: true,
     };
 
     this.modulo = { titulo: '', ordem: 1 };
@@ -624,7 +634,10 @@ export class AdminDashboardComponent implements OnInit {
           obrigatorio: Boolean(cursoCompleto.obrigatorio),
           exige_avaliacao: cursoCompleto.exige_avaliacao !== false,
           certificado: cursoCompleto.certificado !== false,
+          habilitar_chat: cursoCompleto.habilitar_chat !== false,
+          habilitar_forum: cursoCompleto.habilitar_forum !== false,
         };
+
 
 
         this.modulosDoCursoEdicao = cursoCompleto.modulos || [];
@@ -832,7 +845,10 @@ export class AdminDashboardComponent implements OnInit {
       obrigatorio: this.curso.obrigatorio,
       exige_avaliacao: this.curso.exige_avaliacao !== false,
       certificado: this.curso.certificado !== false,
+      habilitar_chat: this.curso.habilitar_chat !== false,
+      habilitar_forum: this.curso.habilitar_forum !== false,
     };
+
 
     if (this.idCursoCriado) {
       this.treinamentoService.atualizarTreinamento(this.idCursoCriado, payload).subscribe({

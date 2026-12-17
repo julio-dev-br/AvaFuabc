@@ -8,6 +8,7 @@ import { AuthService } from '../../core/services/auth.service';
 
 import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { environment } from '../../../environments/environment';
+import { CargaHorariaPipe } from '../../shared/pipes/carga-horaria.pipe';
 
 // Angular Material Components para o Dashboard
 import { MatCardModule } from '@angular/material/card';
@@ -29,6 +30,7 @@ import { TrilhaService } from '../../core/services/trilha.service';
   imports: [
     CommonModule,
     RouterLink,
+    CargaHorariaPipe,
     FormsModule,
     MatCardModule,
     MatButtonModule,
@@ -116,7 +118,7 @@ export class DashboardComponent implements OnInit {
   // Variáveis de Controle de Busca e Paginação Matemática
   filtroTexto: string = '';
   paginaAtual: number = 1;
-  itensPorPagina: number = 6; // Exibe 6 cards (grade ideal de 3x2) por página
+  itensPorPagina: number = 5;
 
   // Controladores de Estado da Nova Sidebar SaaS e Responsividade Mobile
   abaAtiva: string = 'cursos';
@@ -238,6 +240,13 @@ export class DashboardComponent implements OnInit {
       curso.titulo?.toLowerCase().includes(textoBusca)
     );
     return Math.ceil(filtrados.length / this.itensPorPagina) || 1;
+  }
+
+  get totalTreinamentosFiltrados(): number {
+    const textoBusca = this.filtroTexto.toLowerCase().trim();
+    return this.treinamentos.filter(curso =>
+      curso.titulo?.toLowerCase().includes(textoBusca)
+    ).length;
   }
 
   // A SINTONIA PREMIUM DO CLIQUE: Matrícula automatizada antes de abrir o player!
